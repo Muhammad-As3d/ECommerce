@@ -12,12 +12,10 @@ namespace ECommerce.Api.Controllers;
 [ApiController]
 public class CategoriesController(ISender sender) : ApiBaseController
 {
-    private readonly ISender _sender = sender;
-
     [HttpGet("")]
     public async Task<IActionResult> GetAll([FromQuery] FiltersRequest request, CancellationToken cancellationToken)
     {
-        var response = await _sender.Send(new GetAllCategoriesQuery(request), cancellationToken);
+        var response = await sender.Send(new GetAllCategoriesQuery(request), cancellationToken);
 
         return Ok(response);
     }
@@ -25,7 +23,7 @@ public class CategoriesController(ISender sender) : ApiBaseController
     [HttpGet("{id:Guid}")]
     public async Task<IActionResult> Get([FromRoute] Guid id, CancellationToken cancellationToken)
     {
-        var result = await _sender.Send(new GetCategoryByIdQuery(id), cancellationToken);
+        var result = await sender.Send(new GetCategoryByIdQuery(id), cancellationToken);
 
         return HandleResult(result);
     }
@@ -33,7 +31,7 @@ public class CategoriesController(ISender sender) : ApiBaseController
     [HttpGet("{id:Guid}/products")]
     public async Task<IActionResult> GetCategoryProducts([FromRoute] Guid id, CancellationToken cancellationToken)
     {
-        var result = await _sender.Send(new GetCategoryProductsQuery(id), cancellationToken);
+        var result = await sender.Send(new GetCategoryProductsQuery(id), cancellationToken);
 
         return HandleResult(result);
     }
@@ -42,9 +40,7 @@ public class CategoriesController(ISender sender) : ApiBaseController
     [HttpPost("")]
     public async Task<IActionResult> Create([FromBody] CategoryRequest request, CancellationToken cancellationToken)
     {
-        var command = new CreateCategoryCommand(request.Name, request.Description);
-
-        var result = await _sender.Send(command, cancellationToken);
+        var result = await sender.Send(request.Adapt<CreateCategoryCommand>(), cancellationToken);
 
         return HandleResult(result, nameof(Get), value => new { id = result.Value });
     }
@@ -55,7 +51,7 @@ public class CategoriesController(ISender sender) : ApiBaseController
     {
         var command = new UpdateCategoryCommand(id, request.Name, request.Description);
 
-        var result = await _sender.Send(command, cancellationToken);
+        var result = await sender.Send(command, cancellationToken);
 
         return HandleResult(result);
     }
@@ -64,7 +60,7 @@ public class CategoriesController(ISender sender) : ApiBaseController
     [HttpPut("{id:Guid}/toggle-status")]
     public async Task<IActionResult> ToggleStatus([FromRoute] Guid id, CancellationToken cancellationToken)
     {
-        var result = await _sender.Send(new ToggleStatusCategoryCommand(id), cancellationToken);
+        var result = await sender.Send(new ToggleStatusCategoryCommand(id), cancellationToken);
 
         return HandleResult(result);
     }

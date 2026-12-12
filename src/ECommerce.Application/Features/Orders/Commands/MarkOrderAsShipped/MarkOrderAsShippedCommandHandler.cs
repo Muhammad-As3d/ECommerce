@@ -1,9 +1,10 @@
 namespace ECommerce.Application.Features.Orders.Commands.MarkOrderAsShipped;
 
-internal sealed class MarkOrderAsShippedCommandHandler(
+internal sealed class MarkOrderAsShippedCommandHandler( 
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
-    IRealTimeNotifier realTimeNotifier) : IRequestHandler<MarkOrderAsShippedCommand, Result<MarkOrderAsShippedResponse>>
+    IRealTimeNotifier realTimeNotifier)
+    : IRequestHandler<MarkOrderAsShippedCommand, Result<MarkOrderAsShippedResponse>>
 {
     public async Task<Result<MarkOrderAsShippedResponse>> Handle(MarkOrderAsShippedCommand request, CancellationToken cancellationToken)
     {

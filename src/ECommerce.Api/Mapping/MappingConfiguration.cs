@@ -1,6 +1,4 @@
-﻿using Mapster;
-
-namespace ECommerce.Api.Mapping;
+﻿namespace ECommerce.Api.Mapping;
 
 public class MappingConfiguration : IRegister
 {

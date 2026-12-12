@@ -14,7 +14,7 @@ public class AddressesController(ISender sender) : ApiBaseController
     }
 
     [HttpPost("")]
-    public async Task<IActionResult> Create(AddressRequest request, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Create([FromBody] AddressRequest request, CancellationToken cancellationToken = default)
     {
         var result = await sender.Send(request.Adapt<AddAddressCommand>(), cancellationToken);
 

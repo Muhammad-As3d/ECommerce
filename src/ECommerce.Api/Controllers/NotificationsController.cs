@@ -5,7 +5,7 @@ using ECommerce.Application.Features.Notifications.Queries.GetUnReadNotification
 
 namespace ECommerce.Api.Controllers;
 
-[Authorize(Roles = DefaultRoles.Customer.Name)]
+[Authorize]
 [Route("api/v1/[controller]")]
 public class NotificationsController(ISender sender) : ApiBaseController
 {

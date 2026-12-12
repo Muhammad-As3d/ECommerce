@@ -1,3 +1,5 @@
-﻿namespace ECommerce.Application.Features.Notifications.Queries.GetUnReadNotificationsCount;
+﻿using ECommerce.Application.Contracts.Notifications;
 
-public record GetUnReadNotificationsCountQuery() : IRequest<int>;
+namespace ECommerce.Application.Features.Notifications.Queries.GetUnReadNotificationsCount;
+
+public record GetUnReadNotificationsCountQuery() : IRequest<UnReadCountResponse>;

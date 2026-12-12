@@ -1,6 +1,4 @@
-﻿using ECommerce.Infrastructure.Persistence.EntitiesConfigurations.Common;
-
-namespace ECommerce.Infrastructure.Persistence.EntitiesConfigurations;
+﻿namespace ECommerce.Infrastructure.Persistence.EntitiesConfigurations;
 
 public class ProductConfiguration : AuditableEntityConfiguration<Product>
 {
@@ -21,7 +19,8 @@ public class ProductConfiguration : AuditableEntityConfiguration<Product>
             .HasMaxLength(250);
 
         builder.Property(x => x.RowVersion)
-            .IsRowVersion();
+           .HasColumnType("rowversion")
+           .ValueGeneratedOnAddOrUpdate();
 
         builder.HasIndex(x => x.Sku).IsUnique();
         builder.HasIndex(x => x.Slug).IsUnique();

@@ -26,6 +26,7 @@ public static class DependencyInjection
                     .AllowAnyMethod()
                     .AllowAnyHeader()
                     .WithOrigins(allowedOrigins!)
+                    .AllowCredentials()
             )
         );
 

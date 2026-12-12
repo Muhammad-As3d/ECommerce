@@ -4,12 +4,13 @@ namespace ECommerce.Application.Specifications.ProductSpecifications;
 
 public class ProductSpecification : Specification<Product>
 {
-    public ProductSpecification(Guid categoryId, FiltersRequest spec, Guid? id = default)
+    public ProductSpecification(FiltersRequest spec, Guid? id = default)
     {
         Predicate = x =>
-        x.Category.Id == categoryId &&
         (x.Id == id || !id.HasValue) && !x.IsDeleted &&
-        (string.IsNullOrEmpty(spec.SearchValue) || x.Name.ToLower().Contains(spec.SearchValue.ToLower()));
+        (!spec.CategoryId.HasValue || x.CategoryId == spec.CategoryId) &&
+        (string.IsNullOrEmpty(spec.SearchValue) || x.Name.ToLower().Contains(spec.SearchValue.ToLower())
+        || x.Description.ToLower().Contains(spec.SearchValue.ToLower()));
 
         ApplySorting(spec);
     }
@@ -33,7 +34,7 @@ public class ProductSpecification : Specification<Product>
                 break;
 
             default:
-                sort(x => x.Id);
+                sort(x => x.CreatedOn);
                 break;
         }
     }

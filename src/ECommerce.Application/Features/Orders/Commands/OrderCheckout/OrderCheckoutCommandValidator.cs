@@ -1,5 +1,3 @@
-using ECommerce.Domain.Enums;
-
 namespace ECommerce.Application.Features.Orders.Commands.OrderCheckout;
 
 public sealed class OrderCheckoutCommandValidator : AbstractValidator<OrderCheckoutCommand>
@@ -11,8 +9,7 @@ public sealed class OrderCheckoutCommandValidator : AbstractValidator<OrderCheck
 
         RuleFor(x => x.PaymentMethod)
             .IsInEnum()
-            .Equal(PaymentMethod.CashOnDelivery)
-            .WithMessage("Only cash on delivery is currently supported.");
+            .WithMessage("Unsupported payment method.");
 
         RuleFor(x => x.CouponCode)
             .MaximumLength(50)

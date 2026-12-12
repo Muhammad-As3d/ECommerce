@@ -10,5 +10,4 @@ public record CreateProductCommand(
     int ModelYear,
     decimal Price,
     List<IFormFile> Images
-
-) : IRequest<Result<Guid>>;
+    ) : IRequest<Result<Guid>>;

@@ -1,6 +1,4 @@
-﻿using ECommerce.Application.Contracts.ProductImages;
-using ECommerce.Application.Contracts.Products;
-using ECommerce.Application.Specifications.ProductSpecifications;
+﻿using ECommerce.Application.Specifications.ProductSpecifications;
 using Microsoft.Extensions.Caching.Distributed;
 
 namespace ECommerce.Application.Features.Products.Commands.DeleteProductImages;
@@ -12,16 +10,8 @@ public class DeleteProductImagesCommandHandler(IUnitOfWork unitOfWork, IFileServ
 
     public async Task<Result> Handle(DeleteProductImagesCommand request, CancellationToken cancellationToken)
     {
-        var cacheKey = $"{CacheKeyPrefix}:{request.CategoryId}:{request.ProductId}";
-
+        var cacheKey = $"{CacheKeyPrefix}:{request.ProductId}";
         await distributedCache.RemoveAsync(cacheKey, cancellationToken);
-
-        var categoryIsExists = await unitOfWork
-            .Repository<Category>()
-            .AnyAsync(x => x.Id == request.CategoryId, cancellationToken);
-
-        if (!categoryIsExists)
-            return CategoryErrors.NotFound(request.CategoryId);
 
         var repo = unitOfWork.Repository<ProductImage>();
 
@@ -34,9 +24,7 @@ public class DeleteProductImagesCommandHandler(IUnitOfWork unitOfWork, IFileServ
             return ProductErrors.NotfoundProductImages;
 
         foreach (var image in images)
-        {
             await repo.DeleteAsync(x => x.Id == image.Id, cancellationToken);
-        }
 
         var urls = images.Select(x => x.Url).ToList();
         await fileService.DeleteImages(urls);

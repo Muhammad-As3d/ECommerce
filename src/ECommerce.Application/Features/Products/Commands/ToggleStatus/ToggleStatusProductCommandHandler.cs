@@ -1,5 +1,4 @@
-﻿using ECommerce.Application.Contracts.Products;
-using Microsoft.Extensions.Caching.Distributed;
+﻿using Microsoft.Extensions.Caching.Distributed;
 
 namespace ECommerce.Application.Features.Products.Commands.ToggleStatus;
 
@@ -10,15 +9,9 @@ internal class ToggleStatusProductCommandHandler(IUnitOfWork unitOfWork, IDistri
 
     public async Task<Result> Handle(ToggleStatusProductCommand request, CancellationToken cancellationToken)
     {
-        var cacheKey = $"{CacheKeyPrefix}:{request.CategoryId}:{request.Id}";
+        var cacheKey = $"{CacheKeyPrefix}:{request.Id}";
 
         await distributedCache.RemoveAsync(cacheKey, cancellationToken);
-
-        var categoryIsExists = await unitOfWork.Repository<Category>().
-            AnyAsync(x => x.Id == request.CategoryId && x.IsDeleted == false, cancellationToken);
-
-        if (!categoryIsExists)
-            return CategoryErrors.NotFound(request.CategoryId);
 
         var affectedRows = await unitOfWork
             .Repository<Product>()

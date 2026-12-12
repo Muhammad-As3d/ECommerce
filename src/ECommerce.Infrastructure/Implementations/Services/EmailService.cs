@@ -30,7 +30,7 @@ public class EmailService(IOptions<MailSetting> mailSettings) : IEmailSender
 
         await smtp.ConnectAsync(_mailSettings.Host, _mailSettings.Port);
         await smtp.AuthenticateAsync(_mailSettings.Mail, _mailSettings.Password);
-        await smtp.SendAsync(message);
+        await smtp.SendAsync(new SmtpSendRequest(message));
         await smtp.DisconnectAsync(true);
     }
 }

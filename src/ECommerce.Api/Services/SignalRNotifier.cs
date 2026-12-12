@@ -1,19 +1,24 @@
 ﻿using ECommerce.Api.Hubs;
+using ECommerce.Application.Contracts.Notifications;
 using ECommerce.Application.Interfaces.Services;
 using ECommerce.Domain.Entities;
 using Microsoft.AspNetCore.SignalR;
 
 namespace ECommerce.Api.Services;
 
-public class SignalRNotifier(IHubContext<NotificationHub> hubContext) : IRealTimeNotifier
+public sealed class SignalRNotifier(IHubContext<NotificationHub> hubContext, ILogger<SignalRNotifier> logger) : IRealTimeNotifier
 {
-    public Task SendToUserAsync(string userId, Notification notification, CancellationToken cancellationToken = default) =>
-        hubContext.Clients.User(userId).SendAsync("ReceiveNotification", new
+    public async Task SendToUserAsync(string userId, Notification notification, CancellationToken cancellationToken = default)
+    {
+        try
         {
-            notification.Id,
-            notification.Title,
-            notification.Message,
-            Type = notification.Type.ToString(),
-            notification.CreatedOn
-        }, cancellationToken);
+            await hubContext.Clients.User(userId)
+                .SendAsync("ReceiveNotification", notification.Adapt<NotificationResponse>(), cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to push real-time notification {NotificationId} to user {UserId}",
+                notification.Id, userId);
+        }
+    }
 }

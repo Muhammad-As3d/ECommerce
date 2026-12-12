@@ -2,10 +2,9 @@
 
 public class GetProductByIdSpecification : Specification<Product>
 {
-    public GetProductByIdSpecification(Guid categoryId, Guid productId)
+    public GetProductByIdSpecification(Guid productId)
     {
         Predicate = x =>
-            x.Category.Id == categoryId &&
             x.Id == productId &&
             !x.IsDeleted;
     }

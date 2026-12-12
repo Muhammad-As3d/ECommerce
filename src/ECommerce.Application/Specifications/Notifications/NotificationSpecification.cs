@@ -7,5 +7,7 @@ public class NotificationSpecification : Specification<Notification>
         Predicate = x => x.UserId == UserId;
 
         SortingBy(x => x.IsRead);
+
+        SortingByDescending(x => x.CreatedOn);
     }
 }

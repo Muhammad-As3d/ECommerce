@@ -2,5 +2,5 @@
 
 public static class FileSettings
 {
-    public static readonly string[] AllowedImagesExtensions = [".jpg", ".jpeg", ".png"];
+    public static readonly string[] AllowedImagesExtensions = [".jpg", ".jpeg", ".png", ".Web", ".webp", ".avif"];
 }

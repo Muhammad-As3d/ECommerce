@@ -22,9 +22,6 @@ internal sealed class OrderCheckoutCommandHandler(IUnitOfWork unitOfWork, ICurre
         if (cartItems.Count == 0)
             return CartErrors.Empty;
 
-        //var addressInfo = await unitOfWork.Repository<Address>().GetByPredicateProjectAsync<ShippingAddressInfo>(
-        //    x => x.Id == request.ShippingAddressId && x.UserId == currentUser.Id, cancellationToken);
-
         var addressInfo = await unitOfWork
             .Repository<Address>()
             .GetByPredicateProjectAsync(x => x.Id == request.ShippingAddressId && x.UserId == currentUser.Id,
@@ -134,7 +131,7 @@ internal sealed class OrderCheckoutCommandHandler(IUnitOfWork unitOfWork, ICurre
                 (payment.Id,
                 payment.Method.ToString(),
                 payment.Status.ToString(),
-                null, payment.Amount,
+                null, payment.Amount, 
                 payment.Currency)));
     }
 

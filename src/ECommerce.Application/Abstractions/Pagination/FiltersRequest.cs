@@ -11,6 +11,7 @@ public sealed class FiltersRequest
     public DateTime? EndDate { get; set; }
     public OrderStatus? OrderStatus { get; set; }
     public string? OrderNumber { get; set; }
+    public Guid? CategoryId { get; set; }
 }
 
 #region Validation 

@@ -1,15 +1,11 @@
 ﻿namespace ECommerce.Application.Features.Products.Commands.CreateProduct;
 
-internal class CreateProductCommandHandler(IUnitOfWork unitOfWork, IFileService fileService) : IRequestHandler<CreateProductCommand, Result<Guid>>
+internal class CreateProductCommandHandler(IUnitOfWork unitOfWork, IFileService fileService)
+    : IRequestHandler<CreateProductCommand, Result<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
     public async Task<Result<Guid>> Handle(CreateProductCommand request, CancellationToken cancellationToken)
     {
-        var categoryIsExist = await _unitOfWork.Repository<Category>().AnyAsync(x => x.Id == request.CategoryId, cancellationToken);
-
-        if (!categoryIsExist)
-            return CategoryErrors.NotFound(request.CategoryId);
-
         var product = Product.Create(
              request.Name,
              request.Description,

@@ -1,5 +1,4 @@
-﻿using ECommerce.Application.Contracts.Products;
-using Microsoft.Extensions.Caching.Distributed;
+﻿using Microsoft.Extensions.Caching.Distributed;
 
 namespace ECommerce.Application.Features.Products.Commands.CreateProductImage;
 
@@ -10,20 +9,13 @@ internal class CreateProductImagesCommandHandler(IUnitOfWork unitOfWork, IFileSe
 
     public async Task<Result> Handle(CreateProductImagesCommand request, CancellationToken cancellationToken)
     {
-        var cacheKey = $"{CacheKeyPrefix}:{request.CategoryId}:{request.ProductId}";
+        var cacheKey = $"{CacheKeyPrefix}:{request.ProductId}";
 
         await distributedCache.RemoveAsync(cacheKey, cancellationToken);
 
-        var categoryIsExists = await unitOfWork
-            .Repository<Category>()
-            .AnyAsync(x => x.Id == request.CategoryId && !x.IsDeleted, cancellationToken);
-
-        if (!categoryIsExists)
-            return CategoryErrors.NotFound(request.CategoryId);
-
         var repo = unitOfWork.Repository<Product>();
 
-        var isExists = await repo.AnyAsync(x => x.Id == request.ProductId && x.CategoryId == request.CategoryId && !x.IsDeleted, cancellationToken);
+        var isExists = await repo.AnyAsync(x => x.Id == request.ProductId && !x.IsDeleted, cancellationToken);
 
         if (!isExists)
             return ProductErrors.NotFound(request.ProductId);
@@ -37,7 +29,6 @@ internal class CreateProductImagesCommandHandler(IUnitOfWork unitOfWork, IFileSe
         }).ToList();
 
         await unitOfWork.Repository<ProductImage>().AddRangeAsync(productImages, cancellationToken);
-
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result.Success();

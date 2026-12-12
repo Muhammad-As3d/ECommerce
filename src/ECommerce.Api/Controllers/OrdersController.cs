@@ -1,5 +1,4 @@
 ﻿using ECommerce.Api.ViewModels.Orders;
-using ECommerce.Application.Abstractions.Pagination;
 using ECommerce.Application.Features.Orders.Commands.CancelOrder;
 using ECommerce.Application.Features.Orders.Commands.MarkOrderAsDelivered;
 using ECommerce.Application.Features.Orders.Commands.MarkOrderAsShipped;
@@ -9,7 +8,6 @@ using ECommerce.Application.Features.Orders.Queries.GetAllOrders;
 using ECommerce.Application.Features.Orders.Queries.GetOrder;
 using ECommerce.Application.Features.Orders.Queries.GetOrders;
 using ECommerce.Application.Features.Orders.Queries.GetOrderStatusHistory;
-using ECommerce.Infrastructure.Identity.Seeding;
 
 namespace ECommerce.Api.Controllers;
 
@@ -74,8 +72,7 @@ public class OrdersController(ISender sender) : ApiBaseController
     [HttpPost("admin/orders/{id:guid}/ship")]
     public async Task<IActionResult> MarkAsShipped([FromRoute] Guid id, [FromBody] MarkOrderAsShippedRequest request, CancellationToken cancellationToken = default)
     {
-        var command = new MarkOrderAsShippedCommand(id, request.EstimatedDeliveryFrom, request.EstimatedDeliveryTo,
-            request.TrackingNumber, request.ShippingProvider);
+        var command = request.Adapt<MarkOrderAsShippedCommand>() with { OrderId = id };
 
         var result = await sender.Send(command, cancellationToken);
 
