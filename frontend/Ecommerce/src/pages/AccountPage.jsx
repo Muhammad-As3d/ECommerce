@@ -10,18 +10,21 @@ import { Field, FormError, PasswordRules } from "../components/Field";
 import Icon from "../components/Icon";
 import { ErrorMessage, Loading } from "../components/StateMessage";
 import { isStrongPassword } from "../utils/password";
+import { useI18n } from "../i18n";
 
+// label = account.tabs.<id> in the language files
 const TABS = [
-  { id: "profile", label: "بياناتي", icon: "user" },
-  { id: "address", label: "العنوان", icon: "pin" },
-  { id: "password", label: "كلمة السر", icon: "lock" },
+  { id: "profile", icon: "user" },
+  { id: "address", icon: "pin" },
+  { id: "password", icon: "lock" },
 ];
 
 export default function AccountPage() {
   const [params, setParams] = useSearchParams();
   const { logout } = useAuth();
   const navigate = useNavigate();
-  const tab = TABS.some((t) => t.id === params.get("tab")) ? params.get("tab") : "profile";
+  const { t } = useI18n();
+  const tab = TABS.some((item) => item.id === params.get("tab")) ? params.get("tab") : "profile";
 
   async function handleLogout() {
     await logout();
@@ -31,29 +34,29 @@ export default function AccountPage() {
   return (
     <div className="container page">
       <header className="page-head">
-        <h1>حسابي</h1>
+        <h1>{t("account.title")}</h1>
       </header>
 
       <div className="account">
-        <nav className="account-nav" aria-label="أقسام الحساب">
-          {TABS.map((t) => (
+        <nav className="account-nav" aria-label={t("account.navAria")}>
+          {TABS.map((item) => (
             <button
-              key={t.id}
+              key={item.id}
               type="button"
-              aria-current={tab === t.id ? "page" : undefined}
-              onClick={() => setParams({ tab: t.id })}
+              aria-current={tab === item.id ? "page" : undefined}
+              onClick={() => setParams({ tab: item.id })}
             >
-              <Icon name={t.icon} size={20} />
-              {t.label}
+              <Icon name={item.icon} size={20} />
+              {t(`account.tabs.${item.id}`)}
             </button>
           ))}
           <Link to="/orders">
             <Icon name="orders" size={20} />
-            طلباتي
+            {t("account.orders")}
           </Link>
           <button type="button" onClick={handleLogout}>
             <Icon name="logout" size={20} />
-            تسجيل الخروج
+            {t("account.logout")}
           </button>
         </nav>
 
@@ -76,6 +79,7 @@ function ProfileTab() {
 
 function ProfileForm({ profile }) {
   const { updateUser } = useAuth();
+  const { t } = useI18n();
   const [firstName, setFirstName] = useState(profile.firstName);
   const [lastName, setLastName] = useState(profile.lastName);
   const [message, setMessage] = useState(null);
@@ -90,7 +94,7 @@ function ProfileForm({ profile }) {
     try {
       await accountApi.updateProfile(firstName.trim(), lastName.trim());
       updateUser({ firstName: firstName.trim(), lastName: lastName.trim() }); // header greeting updates too
-      setMessage("اتحفظت بياناتك.");
+      setMessage(t("account.profileSaved"));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -100,15 +104,22 @@ function ProfileForm({ profile }) {
 
   return (
     <form className="form-grid" onSubmit={handleSubmit}>
-      <h2 className="span-2">بياناتي</h2>
-      <Field label="الاسم الأول" required minLength={3} value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-      <Field label="اسم العيلة" required minLength={3} value={lastName} onChange={(e) => setLastName(e.target.value)} />
-      <Field label="البريد الإلكتروني" value={profile.email} dir="ltr" readOnly className="span-2" hint="مينفعش تغيّر الإيميل." />
+      <h2 className="span-2">{t("account.profileTitle")}</h2>
+      <Field label={t("auth.firstName")} required minLength={3} value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+      <Field label={t("auth.lastName")} required minLength={3} value={lastName} onChange={(e) => setLastName(e.target.value)} />
+      <Field
+        label={t("auth.email")}
+        value={profile.email}
+        dir="ltr"
+        readOnly
+        className="span-2"
+        hint={t("account.emailReadonly")}
+      />
       <div className="span-2">
         <FormError>{error}</FormError>
         {message && <p className="success-text">{message}</p>}
         <button type="submit" className="btn btn-primary" disabled={isSaving}>
-          {isSaving ? "بنحفظ…" : "احفظ التعديلات"}
+          {isSaving ? t("common.saving") : t("account.saveChanges")}
         </button>
       </div>
     </form>
@@ -118,6 +129,7 @@ function ProfileForm({ profile }) {
 function AddressTab() {
   const query = useApi(addressesApi.getAddress, []);
   const [isEditing, setIsEditing] = useState(false);
+  const { t } = useI18n();
   const [error, setError] = useState(null);
 
   if (query.isLoading) return <Loading />;
@@ -144,16 +156,16 @@ function AddressTab() {
 
   return (
     <>
-      <h2>عنوان الشحن</h2>
+      <h2>{t("account.addressTitle")}</h2>
       {address && !isEditing ? (
         <>
           <AddressCard fullName={query.data.fullName} address={address}>
             <div className="form-actions">
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setIsEditing(true)}>
-                عدّل
+                {t("common.edit")}
               </button>
               <button type="button" className="btn btn-ghost btn-sm danger" onClick={remove}>
-                امسح
+                {t("common.delete")}
               </button>
             </div>
           </AddressCard>
@@ -172,6 +184,7 @@ function AddressTab() {
 
 function PasswordTab() {
   const [currentPassword, setCurrentPassword] = useState("");
+  const { t } = useI18n();
   const [newPassword, setNewPassword] = useState("");
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
@@ -182,7 +195,7 @@ function PasswordTab() {
     setError(null);
     setMessage(null);
     if (!isStrongPassword(newPassword)) {
-      setError("كلمة السر الجديدة لسه ناقصها شروط.");
+      setError(t("errors.passwordWeak"));
       return;
     }
     setIsSaving(true);
@@ -190,7 +203,7 @@ function PasswordTab() {
       await accountApi.changePassword(currentPassword, newPassword);
       setCurrentPassword("");
       setNewPassword("");
-      setMessage("اتغيّرت كلمة السر.");
+      setMessage(t("account.passwordChanged"));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -200,9 +213,9 @@ function PasswordTab() {
 
   return (
     <form className="form-stack" onSubmit={handleSubmit}>
-      <h2>تغيير كلمة السر</h2>
+      <h2>{t("account.passwordTitle")}</h2>
       <Field
-        label="كلمة السر الحالية"
+        label={t("account.currentPassword")}
         type="password"
         dir="ltr"
         autoComplete="current-password"
@@ -211,7 +224,7 @@ function PasswordTab() {
         onChange={(e) => setCurrentPassword(e.target.value)}
       />
       <Field
-        label="كلمة السر الجديدة"
+        label={t("auth.newPassword")}
         type="password"
         dir="ltr"
         autoComplete="new-password"
@@ -223,7 +236,7 @@ function PasswordTab() {
       <FormError>{error}</FormError>
       {message && <p className="success-text">{message}</p>}
       <button type="submit" className="btn btn-primary" disabled={isSaving}>
-        {isSaving ? "بنغيّر…" : "غيّر كلمة السر"}
+        {isSaving ? t("account.changing") : t("account.changePassword")}
       </button>
     </form>
   );

@@ -11,6 +11,7 @@ import { Field, FormError } from "../components/Field";
 import Icon from "../components/Icon";
 import { ErrorMessage, Loading } from "../components/StateMessage";
 import { formatNumber, formatPrice } from "../utils/format";
+import { useI18n } from "../i18n";
 
 // Same value as the ShippingFee constant in OrderCheckoutCommandHandler — shown here as an estimate,
 // the real total always comes back from the API in the order response.
@@ -20,6 +21,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const { cart, items, refresh } = useCart();
   const addressQuery = useApi(addressesApi.getAddress, []);
+  const { t } = useI18n();
 
   const [editingAddress, setEditingAddress] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("CashOnDelivery");
@@ -73,21 +75,21 @@ export default function CheckoutPage() {
   return (
     <div className="container page">
       <header className="page-head">
-        <h1>إتمام الطلب</h1>
+        <h1>{t("checkout.title")}</h1>
       </header>
 
       <div className="two-col">
         <div className="steps">
           <section className="panel step" aria-labelledby="step-address">
             <h2 id="step-address">
-              <span className="step-no">١</span> عنوان الشحن
+              <span className="step-no">{formatNumber(1)}</span> {t("checkout.address")}
             </h2>
             {addressQuery.isLoading && <Loading />}
             {addressQuery.error && <ErrorMessage error={addressQuery.error} onRetry={addressQuery.reload} />}
             {address && !editingAddress && (
               <AddressCard fullName={fullName} address={address}>
                 <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingAddress(true)}>
-                  عدّل
+                  {t("common.edit")}
                 </button>
               </AddressCard>
             )}
@@ -96,14 +98,14 @@ export default function CheckoutPage() {
                 initial={address ?? undefined}
                 onSave={saveAddress}
                 onCancel={address ? () => setEditingAddress(false) : undefined}
-                submitLabel={address ? "احفظ التعديل" : "احفظ العنوان"}
+                submitLabel={address ? t("checkout.saveEdit") : t("address.save")}
               />
             )}
           </section>
 
           <section className="panel step" aria-labelledby="step-payment">
             <h2 id="step-payment">
-              <span className="step-no">٢</span> طريقة الدفع
+              <span className="step-no">{formatNumber(2)}</span> {t("checkout.payment")}
             </h2>
             <div className="choice-list" role="radiogroup" aria-labelledby="step-payment">
               <PaymentChoice
@@ -111,26 +113,27 @@ export default function CheckoutPage() {
                 current={paymentMethod}
                 onChange={setPaymentMethod}
                 icon="cash"
-                title="الدفع عند الاستلام"
-                text="تدفع كاش للمندوب لما البن يوصلك."
+                title={t("paymentMethods.CashOnDelivery")}
+                text={t("checkout.codText")}
               />
               <PaymentChoice
                 value="Card"
                 current={paymentMethod}
                 onChange={setPaymentMethod}
                 icon="card"
-                title="كارت (فيزا / ماستركارد)"
-                text="هتتحوّل لصفحة Paymob تدفع فيها، وترجع لنا تاني."
+                title={t("paymentMethods.Card")}
+                text={t("checkout.cardText")}
               />
             </div>
           </section>
 
           <section className="panel step" aria-labelledby="step-coupon">
             <h2 id="step-coupon">
-              <span className="step-no">٣</span> كوبون خصم <span className="muted">(اختياري)</span>
+              <span className="step-no">{formatNumber(3)}</span> {t("checkout.coupon")}{" "}
+              <span className="muted">{t("checkout.optional")}</span>
             </h2>
             <Field
-              label="كود الكوبون"
+              label={t("checkout.couponCode")}
               dir="ltr"
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value)}
@@ -138,8 +141,8 @@ export default function CheckoutPage() {
           </section>
         </div>
 
-        <aside className="panel summary" aria-label="ملخص الطلب">
-          <h2>طلبك</h2>
+        <aside className="panel summary" aria-label={t("checkout.summaryAria")}>
+          <h2>{t("checkout.yourOrder")}</h2>
           <ul className="summary-items">
             {items.map((item) => (
               <li key={item.id}>
@@ -152,21 +155,21 @@ export default function CheckoutPage() {
           </ul>
           <dl className="totals">
             <div>
-              <dt>المجموع</dt>
+              <dt>{t("totals.subtotal")}</dt>
               <dd>{formatPrice(cart.subtotal)}</dd>
             </div>
             {cart.discount > 0 && (
               <div>
-                <dt>الخصم</dt>
+                <dt>{t("totals.discount")}</dt>
                 <dd>− {formatPrice(cart.discount)}</dd>
               </div>
             )}
             <div>
-              <dt>الشحن</dt>
+              <dt>{t("totals.shipping")}</dt>
               <dd>{formatPrice(SHIPPING_FEE)}</dd>
             </div>
             <div className="totals-grand">
-              <dt>الإجمالي</dt>
+              <dt>{t("totals.total")}</dt>
               <dd>{formatPrice(cart.total + SHIPPING_FEE)}</dd>
             </div>
           </dl>
@@ -179,11 +182,11 @@ export default function CheckoutPage() {
             disabled={!address || editingAddress || isPlacing}
             onClick={placeOrder}
           >
-            {isPlacing ? "بنسجّل طلبك…" : paymentMethod === "Card" ? "اطلب وادفع بالكارت" : "تأكيد الطلب"}
+            {isPlacing ? t("checkout.placing") : paymentMethod === "Card" ? t("checkout.payByCard") : t("checkout.confirm")}
           </button>
-          {!address && !addressQuery.isLoading && <p className="muted small">ضيف عنوان الشحن الأول.</p>}
+          {!address && !addressQuery.isLoading && <p className="muted small">{t("checkout.addAddressFirst")}</p>}
           <Link to="/cart" className="back-link">
-            ارجع للسلة
+            {t("checkout.backToCart")}
           </Link>
         </aside>
       </div>

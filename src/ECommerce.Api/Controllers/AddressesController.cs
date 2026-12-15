@@ -26,7 +26,7 @@ public class AddressesController(ISender sender) : ApiBaseController
     {
         var result = await sender.Send(request.Adapt<UpdateAddressCommand>(), cancellationToken);
 
-        return HandleResult(result);
+        return HandleResult(result); 
     }
 
     [HttpDelete("")]

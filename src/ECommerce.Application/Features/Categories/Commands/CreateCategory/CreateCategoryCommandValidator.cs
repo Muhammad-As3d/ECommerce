@@ -1,20 +1,12 @@
-﻿using Microsoft.Extensions.Localization;
-
-namespace ECommerce.Application.Features.Categories.Commands.CreateCategory;
+﻿namespace ECommerce.Application.Features.Categories.Commands.CreateCategory;
 
 public class CreateCategoryCommandValidator : AbstractValidator<CreateCategoryCommand>
 {
-    public CreateCategoryCommandValidator(IStringLocalizer localizer)
+    public CreateCategoryCommandValidator()
     {
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .WithErrorCode("Validation.Required")
-            .WithMessage(_ => localizer["Validation.Required", localizer["Fields.Name"].Value].Value)
-            .Length(3, 100);
-
-        RuleFor(x => x.Description)
-            .NotEmpty()
-            .Length(3, 500);
+        RuleFor(x => x.NameEn).NotEmpty().Length(3, 100);
+        RuleFor(x => x.NameAr).NotEmpty().Length(3, 100);
+        RuleFor(x => x.DescriptionEn).NotEmpty().Length(3, 500);
+        RuleFor(x => x.DescriptionAr).NotEmpty().Length(3, 500);
     }
 }
-

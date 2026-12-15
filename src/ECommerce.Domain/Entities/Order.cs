@@ -82,13 +82,13 @@ public class Order : AuditableEntity
         };
     }
 
-    public void AddItem(Guid productId, string productName, string? sku, decimal unitPrice, int quantity)
+    public void AddItem(Guid productId, string productNameEn, string productNameAr, string? sku, decimal unitPrice, int quantity)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
 
         ArgumentOutOfRangeException.ThrowIfNegative(unitPrice);
 
-        _items.Add(OrderItem.Create(Id, productId, productName, sku, unitPrice, quantity));
+        _items.Add(OrderItem.Create(Id, productId, productNameEn, productNameAr, sku, unitPrice, quantity));
 
         RecalculateTotals();
     }

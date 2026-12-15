@@ -5,15 +5,17 @@ import { useApi } from "../hooks/useApi";
 import StatusBadge from "../components/StatusBadge";
 import { ErrorMessage, Loading } from "../components/StateMessage";
 import { formatDate, formatNumber, formatPrice } from "../utils/format";
+import { useI18n } from "../i18n";
 
 export default function OrdersPage() {
   const [pageNumber, setPageNumber] = useState(1);
+  const { t } = useI18n();
   const { data, error, isLoading, reload } = useApi(() => getOrders(pageNumber, 10), [pageNumber]);
 
   return (
     <div className="container page">
       <header className="page-head">
-        <h1>طلباتي</h1>
+        <h1>{t("orders.title")}</h1>
       </header>
 
       {isLoading && <Loading />}
@@ -21,9 +23,9 @@ export default function OrdersPage() {
 
       {data && data.items.length === 0 && (
         <div className="empty-state">
-          <p>لسه ماطلبتش حاجة.</p>
+          <p>{t("orders.empty")}</p>
           <Link to="/" className="btn btn-primary">
-            ابدأ التسوق
+            {t("orders.startShopping")}
           </Link>
         </div>
       )}
@@ -39,7 +41,7 @@ export default function OrdersPage() {
                   </span>
                   <span className="muted">{formatDate(order.createdOn)}</span>
                   <StatusBadge status={order.status} />
-                  <span className="muted">{formatNumber(order.itemCount)} منتج</span>
+                  <span className="muted">{t("orders.itemsCount", { count: formatNumber(order.itemCount) })}</span>
                   <strong>{formatPrice(order.totalAmount)}</strong>
                 </Link>
               </li>
@@ -47,17 +49,17 @@ export default function OrdersPage() {
           </ul>
 
           {data.totalPages > 1 && (
-            <nav className="pager" aria-label="صفحات الطلبات">
+            <nav className="pager" aria-label={t("orders.pagerAria")}>
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
                 disabled={!data.hasPreviousPage}
                 onClick={() => setPageNumber((n) => n - 1)}
               >
-                السابق
+                {t("common.previous")}
               </button>
               <span>
-                صفحة {formatNumber(data.pageNumber)} من {formatNumber(data.totalPages)}
+                {t("common.pageOf", { page: formatNumber(data.pageNumber), total: formatNumber(data.totalPages) })}
               </span>
               <button
                 type="button"
@@ -65,7 +67,7 @@ export default function OrdersPage() {
                 disabled={!data.hasNextPage}
                 onClick={() => setPageNumber((n) => n + 1)}
               >
-                التالي
+                {t("common.next")}
               </button>
             </nav>
           )}

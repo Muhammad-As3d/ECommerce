@@ -7,10 +7,11 @@ public class ProductSpecification : Specification<Product>
     public ProductSpecification(FiltersRequest spec, Guid? id = default)
     {
         Predicate = x =>
-        (x.Id == id || !id.HasValue) && !x.IsDeleted &&
-        (!spec.CategoryId.HasValue || x.CategoryId == spec.CategoryId) &&
-        (string.IsNullOrEmpty(spec.SearchValue) || x.Name.ToLower().Contains(spec.SearchValue.ToLower())
-        || x.Description.ToLower().Contains(spec.SearchValue.ToLower()));
+            (x.Id == id || !id.HasValue) && !x.IsDeleted &&
+            (!spec.CategoryId.HasValue || x.CategoryId == spec.CategoryId) &&
+            (string.IsNullOrEmpty(spec.SearchValue)
+                || x.NameEn.Contains(spec.SearchValue) || x.NameAr.Contains(spec.SearchValue)
+                || x.DescriptionEn.Contains(spec.SearchValue) || x.DescriptionAr.Contains(spec.SearchValue));
 
         ApplySorting(spec);
     }
@@ -22,11 +23,11 @@ public class ProductSpecification : Specification<Product>
         switch (spec.SortColumn?.ToLower())
         {
             case "name":
-                sort(x => x.Name);
+                sort(x => CurrentLanguage.IsArabic ? x.NameAr : x.NameEn);
                 break;
 
             case "description":
-                sort(x => x.Description);
+                sort(x => CurrentLanguage.IsArabic ? x.DescriptionAr : x.DescriptionEn);
                 break;
 
             case "price":

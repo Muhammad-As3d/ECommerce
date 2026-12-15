@@ -7,7 +7,8 @@ public sealed class OrderItem : BaseEntity
     public Guid OrderId { get; private set; }
     public Guid? ProductId { get; private set; }
 
-    public string ProductNameSnapshot { get; private set; } = string.Empty;
+    public string ProductNameEnSnapshot { get; private set; } = string.Empty;
+    public string ProductNameArSnapshot { get; private set; } = string.Empty;
     public string? SkuSnapshot { get; private set; }
     public string? VariantAttributesSnapshot { get; private set; }
 
@@ -24,13 +25,14 @@ public sealed class OrderItem : BaseEntity
 
     private OrderItem() { }
 
-    internal static OrderItem Create(Guid orderId, Guid productId, string productName, string? sku, decimal unitPrice, int quantity)
+    internal static OrderItem Create(Guid orderId, Guid productId, string productNameEn, string productNameAr, string? sku, decimal unitPrice, int quantity)
         =>
          new()
          {
              OrderId = orderId,
              ProductId = productId,
-             ProductNameSnapshot = productName,
+             ProductNameEnSnapshot = productNameEn,
+             ProductNameArSnapshot = productNameAr,
              SkuSnapshot = sku,
              UnitPriceSnapshot = unitPrice,
              Quantity = quantity

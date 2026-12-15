@@ -6,6 +6,7 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import ProductGrid from "../components/ProductGrid";
 import { ErrorMessage, Loading } from "../components/StateMessage";
 import { formatNumber } from "../utils/format";
+import { useI18n } from "../i18n";
 
 const PAGE_SIZE = 12;
 
@@ -18,6 +19,7 @@ export default function CategoryPage() {
 function CategoryProducts({ categoryId }) {
   const { data: categories } = useCategories();
   const category = categories?.find((c) => c.id === categoryId);
+  const { t } = useI18n();
 
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
@@ -84,27 +86,27 @@ function CategoryProducts({ categoryId }) {
   return (
     <div className="container page">
       <header className="page-head">
-        <h1>{category?.name ?? "القسم"}</h1>
+        <h1>{category?.name ?? t("category.fallbackTitle")}</h1>
         {category?.description && <p>{category.description}</p>}
       </header>
 
       <form className="inline-search" role="search" onSubmit={handleSearch}>
         <input
           type="search"
-          placeholder="دوّر جوه القسم ده…"
-          aria-label="البحث في القسم"
+          placeholder={t("category.searchPlaceholder")}
+          aria-label={t("category.searchAria")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <button type="submit" className="btn btn-outline">
-          ابحث
+          {t("category.search")}
         </button>
       </form>
 
       {error && <ErrorMessage error={error} />}
 
       {!error && !isLoading && result.items.length === 0 && (
-        <p className="state">{appliedSearch ? `مفيش نتايج لـ "${appliedSearch}".` : "مفيش أصناف في القسم ده لسه."}</p>
+        <p className="state">{appliedSearch ? t("category.noResults", { q: appliedSearch }) : t("category.empty")}</p>
       )}
 
       <ProductGrid products={result.items} />
@@ -114,7 +116,7 @@ function CategoryProducts({ categoryId }) {
       {!isLoading && result.hasNextPage && (
         <div className="center-row">
           <button type="button" className="btn btn-outline" onClick={loadMore}>
-            عرض أصناف أكتر ({formatNumber(result.items.length)} من {formatNumber(result.totalCount)})
+            {t("category.loadMore", { shown: formatNumber(result.items.length), total: formatNumber(result.totalCount) })}
           </button>
         </div>
       )}

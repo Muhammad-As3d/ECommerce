@@ -21,4 +21,7 @@ global using Mapster;
 global using MediatR;
 global using Microsoft.Extensions.DependencyInjection;
 global using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
+global using ECommerce.Application.Abstractions.Localization;
+global using Microsoft.Extensions.Localization;
+
 

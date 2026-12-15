@@ -5,7 +5,7 @@ namespace ECommerce.Application.Contracts.Authentication;
 
 public class LoginRequestValidator : AbstractValidator<LoginRequest>
 {
-    public LoginRequestValidator()
+    public LoginRequestValidator(IStringLocalizer localizer)
     {
         RuleFor(x => x.Email)
             .NotEmpty()
@@ -14,6 +14,7 @@ public class LoginRequestValidator : AbstractValidator<LoginRequest>
         RuleFor(x => x.Password)
             .NotEmpty()
             .Matches(RegexPattern.Password)
-            .WithMessage("password should be at least 8 digits and contains upperCase, lowercase, NonAlphanumeric");
+            .WithErrorCode("Validation.WeakPassword")
+            .WithMessage(_ => localizer["Validation.WeakPassword"].Value);
     }
 }

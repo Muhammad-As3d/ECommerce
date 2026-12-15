@@ -2,7 +2,7 @@ namespace ECommerce.Application.Features.Orders.Commands.MarkOrderAsShipped;
 
 public sealed class MarkOrderAsShippedCommandValidator : AbstractValidator<MarkOrderAsShippedCommand>
 {
-    public MarkOrderAsShippedCommandValidator()
+    public MarkOrderAsShippedCommandValidator(IStringLocalizer localizer)
     {
         RuleFor(command => command.OrderId).NotEmpty();
 
@@ -10,7 +10,8 @@ public sealed class MarkOrderAsShippedCommandValidator : AbstractValidator<MarkO
         RuleFor(command => command.EstimatedDeliveryTo)
             .NotEmpty()
             .GreaterThanOrEqualTo(command => command.EstimatedDeliveryFrom)
-            .WithMessage("Estimated delivery end must not be before its start.");
+            .WithErrorCode("Validation.InvalidDeliveryRange")
+            .WithMessage(_ => localizer["Validation.InvalidDeliveryRange"].Value);
 
         RuleFor(command => command.TrackingNumber)
             .NotEmpty()

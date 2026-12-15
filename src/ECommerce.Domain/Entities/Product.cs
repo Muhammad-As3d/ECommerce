@@ -4,11 +4,12 @@ namespace ECommerce.Domain.Entities;
 
 public sealed class Product : AuditableEntity
 {
-    public string Name { get; private set; } = string.Empty;
+    public string NameEn { get; private set; } = string.Empty;
+    public string NameAr { get; private set; } = string.Empty;
+    public string DescriptionEn { get; private set; } = string.Empty;
+    public string DescriptionAr { get; private set; } = string.Empty;
     public string Slug { get; private set; } = string.Empty;
     public string Sku { get; private set; } = string.Empty;
-    public string Description { get; private set; } = string.Empty;
-
     public decimal Price { get; private set; }
     public int Stock { get; private set; }
     public int ReservedStock { get; private set; }
@@ -28,13 +29,16 @@ public sealed class Product : AuditableEntity
 
     public static Product CreateStub(Guid id) => new() { Id = id };
 
-    public static Product Create(string name, string description, int stock, int modelYear, decimal price, Guid categoryId) =>
+    public static Product Create(string nameEn, string nameAr, string descriptionEn, string descriptionAr,
+        int stock, int modelYear, decimal price, Guid categoryId) =>
         new()
         {
-            Name = name,
-            Slug = name.Trim().ToLowerInvariant().Replace(' ', '-'),
+            NameEn = nameEn,
+            NameAr = nameAr,
+            DescriptionEn = descriptionEn,
+            DescriptionAr = descriptionAr,
+            Slug = nameEn.Trim().ToLowerInvariant().Replace(' ', '-'),
             Sku = $"SKU-{Guid.NewGuid():N}"[..16].ToUpperInvariant(),
-            Description = description,
             Stock = stock,
             ModelYear = modelYear,
             Price = price,
@@ -42,15 +46,19 @@ public sealed class Product : AuditableEntity
             IsActive = true
         };
 
-    public IReadOnlyCollection<string> Update(string name, string description, int stock, int modelYear, decimal price)
+    public IReadOnlyCollection<string> Update(string nameEn, string nameAr, string descriptionEn, string descriptionAr,
+        int stock, int modelYear, decimal price)
     {
-        Name = name;
-        Description = description;
+        NameEn = nameEn;
+        NameAr = nameAr;
+        DescriptionEn = descriptionEn;
+        DescriptionAr = descriptionAr;
         Stock = stock;
         ModelYear = modelYear;
         Price = price;
 
-        return [nameof(Name), nameof(Description), nameof(Stock), nameof(ModelYear), nameof(Price)];
+        return [nameof(NameEn), nameof(NameAr), nameof(DescriptionEn), nameof(DescriptionAr),
+            nameof(Stock), nameof(ModelYear), nameof(Price)];
     }
 
     public void AddImages(IEnumerable<string> imageUrls)

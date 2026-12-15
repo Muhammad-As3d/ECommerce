@@ -16,6 +16,7 @@ global using ECommerce.Application.Features.Products.Commands.ToggleStatus;
 global using ECommerce.Application.Features.Products.Commands.UpdateProduct;
 global using ECommerce.Application.Features.Products.Queries.GetAllProducts;
 global using ECommerce.Application.Features.Products.Queries.GetProduct;
+global using ECommerce.Application.Features.Products.Queries.GetProductForEdit;
 global using ECommerce.Domain.Abstractions;
 global using ECommerce.Infrastructure;
 global using ECommerce.Infrastructure.Identity.Seeding;

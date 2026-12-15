@@ -7,15 +7,27 @@ public class MappingProfile : IRegister
         config.Default.MapToConstructor(true);
 
         #region Category
-        config.NewConfig<Category, CategoryResponse>();
+        config.NewConfig<Category, CategoryResponse>()
+            .Map(dest => dest.Name, src => CurrentLanguage.IsArabic ? src.NameAr : src.NameEn)
+            .Map(dest => dest.Description, src => CurrentLanguage.IsArabic ? src.DescriptionAr : src.DescriptionEn);
 
         config.NewConfig<Category, CategoryProductsResponse>()
+            .Map(dest => dest.Name, src => CurrentLanguage.IsArabic ? src.NameAr : src.NameEn)
+            .Map(dest => dest.Description, src => CurrentLanguage.IsArabic ? src.DescriptionAr : src.DescriptionEn)
             .Map(dest => dest.Products, src => src.Products);
+
+        config.NewConfig<Category, CategoryAdminResponse>();
 
         #endregion
 
         //Product Mappings
         config.NewConfig<Product, ProductResponse>()
+            .Map(dest => dest.Name, src => CurrentLanguage.IsArabic ? src.NameAr : src.NameEn)
+            .Map(dest => dest.Description, src => CurrentLanguage.IsArabic ? src.DescriptionAr : src.DescriptionEn)
+            .Map(dest => dest.ImageURLs,
+                src => src.ProductImages.Select(x => ToPublicImageUrl(x.ImageUrl)).ToList());
+
+        config.NewConfig<Product, ProductAdminResponse>()
             .Map(dest => dest.ImageURLs,
                 src => src.ProductImages.Select(x => ToPublicImageUrl(x.ImageUrl)).ToList());
 
@@ -31,7 +43,7 @@ public class MappingProfile : IRegister
             .MapWith(src =>
             new CartItemResponse(src.Id,
             src.ProductId,
-            src.Product.Name,
+            CurrentLanguage.IsArabic ? src.Product.NameAr : src.Product.NameEn,
             ToPublicImageUrl(src.Product.ProductImages.Select(x => x.ImageUrl).FirstOrDefault()),
             src.UnitPriceSnapshot,
             src.Quantity,
@@ -48,7 +60,7 @@ public class MappingProfile : IRegister
             .MapWith(src =>
             new WishlistItemResponse(src.Id,
             src.ProductId,
-            src.Product.Name,
+            CurrentLanguage.IsArabic ? src.Product.NameAr : src.Product.NameEn,
             ToPublicImageUrl(src.Product.ProductImages.Select(x => x.ImageUrl).FirstOrDefault()),
             src.Product.Price,
             src.Product.Stock > 0));
@@ -63,7 +75,7 @@ public class MappingProfile : IRegister
         config.NewConfig<Address, AddressResponse>();
         #endregion
 
-        #region Order
+        #region Order 
 
         config.NewConfig<ShippingAddressSnapshot, ShippingAddressResponse>()
             .MapWith(address => new ShippingAddressResponse(
@@ -94,7 +106,7 @@ public class MappingProfile : IRegister
         config.NewConfig<OrderItem, OrderItemResponse>()
             .MapWith(item => new OrderItemResponse(
                 item.Id,
-                item.ProductNameSnapshot,
+                CurrentLanguage.IsArabic ? item.ProductNameArSnapshot : item.ProductNameEnSnapshot,
                 item.UnitPriceSnapshot,
                 item.Quantity,
                 item.Quantity * item.UnitPriceSnapshot
@@ -126,7 +138,7 @@ public class MappingProfile : IRegister
                 ),
                 src.Items.Select(item => new OrderItemResponse(
                     item.Id,
-                    item.ProductNameSnapshot,
+                    CurrentLanguage.IsArabic ? item.ProductNameArSnapshot : item.ProductNameEnSnapshot,
                     item.UnitPriceSnapshot,
                     item.Quantity,
                     item.Quantity * item.UnitPriceSnapshot

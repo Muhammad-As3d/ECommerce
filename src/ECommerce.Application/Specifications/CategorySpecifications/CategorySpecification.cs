@@ -7,8 +7,11 @@ public class CategorySpecification : Specification<Category>
 {
     public CategorySpecification(FiltersRequest spec)
     {
+        // Search both languages: the user may type an English name while the site is in Arabic.
         Predicate = x =>
-        (string.IsNullOrEmpty(spec.SearchValue) || x.Name.Contains(spec.SearchValue.ToLower()));
+            string.IsNullOrEmpty(spec.SearchValue)
+            || x.NameEn.Contains(spec.SearchValue)
+            || x.NameAr.Contains(spec.SearchValue);
 
         ApplySorting(spec);
     }
@@ -20,11 +23,11 @@ public class CategorySpecification : Specification<Category>
         switch (spec.SortColumn?.ToLower())
         {
             case "name":
-                sort(x => x.Name);
+                sort(x => CurrentLanguage.IsArabic ? x.NameAr : x.NameEn);
                 break;
 
             case "description":
-                sort(x => x.Description);
+                sort(x => CurrentLanguage.IsArabic ? x.DescriptionAr : x.DescriptionEn);
                 break;
 
             default:

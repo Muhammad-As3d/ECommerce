@@ -2,21 +2,23 @@
 
 public record ProductRequest(
     Guid CategoryId,
-    string Name,
-    string Description,
+    string NameEn,
+    string NameAr,
+    string DescriptionEn,
+    string DescriptionAr,
     int Stock,
     int ModelYear,
     decimal Price,
-    List<IFormFile> Images
-);
+    List<IFormFile> Images);
 
 public record ProductUpdateRequest(
     Guid CategoryId,
-    string Name,
-    string Description,
+    string NameEn,
+    string NameAr,
+    string DescriptionEn,
+    string DescriptionAr,
     int Stock,
     int ModelYear,
-    decimal Price
-);
+    decimal Price);
 
 

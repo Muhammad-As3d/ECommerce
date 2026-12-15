@@ -1,24 +1,26 @@
-// OrderStatus enum names from the API (JsonStringEnumConverter) → Arabic label + colour group
-const STATUSES = {
-  PendingPayment: { label: "في انتظار الدفع", tone: "warn" },
-  Confirmed: { label: "اتأكد", tone: "info" },
-  Processing: { label: "بيتجهز", tone: "info" },
-  Shipped: { label: "اتشحن", tone: "info" },
-  Delivered: { label: "اتسلّم", tone: "good" },
-  Cancelled: { label: "اتلغى", tone: "bad" },
-  PaymentFailed: { label: "الدفع فشل", tone: "bad" },
-  ReturnRequested: { label: "طلب مرتجع", tone: "warn" },
-  Returned: { label: "اترجع", tone: "muted" },
-  Refunded: { label: "الفلوس رجعت", tone: "muted" },
+import { t } from "../i18n";
+
+// OrderStatus enum names from the API (JsonStringEnumConverter) → colour group.
+// The label comes from i18n: orderStatus.<Name> in ar.js / en.js
+const TONES = {
+  PendingPayment: "warn",
+  Confirmed: "info",
+  Processing: "info",
+  Shipped: "info",
+  Delivered: "good",
+  Cancelled: "bad",
+  PaymentFailed: "bad",
+  ReturnRequested: "warn",
+  Returned: "muted",
+  Refunded: "muted",
 };
 
-export const statusInfo = (status) => STATUSES[status] ?? { label: status, tone: "muted" };
+export const statusInfo = (status) =>
+  status in TONES ? { label: t(`orderStatus.${status}`), tone: TONES[status] } : { label: status, tone: "muted" };
 
 // Order.Cancel() on the backend refuses these statuses
 const NOT_CANCELLABLE = ["Shipped", "Delivered", "Cancelled", "Refunded", "Returned", "ReturnRequested"];
 export const canCancel = (status) => !NOT_CANCELLABLE.includes(status);
 
-export const PAYMENT_METHODS = {
-  CashOnDelivery: "الدفع عند الاستلام",
-  Card: "كارت (فيزا / ماستركارد)",
-};
+export const PAYMENT_METHODS = ["CashOnDelivery", "Card"];
+export const paymentMethodLabel = (method) => (PAYMENT_METHODS.includes(method) ? t(`paymentMethods.${method}`) : method);

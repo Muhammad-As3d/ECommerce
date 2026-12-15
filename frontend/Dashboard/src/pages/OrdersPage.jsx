@@ -3,8 +3,9 @@ import { useSearchParams } from "react-router";
 import { countOrders, getOrders } from "../api/ordersApi";
 import { useApi } from "../hooks/useApi";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
+import { useI18n } from "../i18n";
 import { formatDateTime, formatNumber, formatPrice } from "../utils/format";
-import { NEXT_ACTION, PAYMENT_METHOD, STATUS_FILTERS, statusShort, statusTone } from "../utils/orderStatus";
+import { nextAction, paymentMethodLabel, STATUS_FILTERS, statusShort, statusTone } from "../utils/orderStatus";
 import Icon from "../components/Icon";
 import OrderPanel from "../components/OrderPanel";
 import { Badge, EmptyState, ErrorMessage, Loading, PageHeader, Pagination, SearchInput } from "../components/ui";
@@ -13,6 +14,7 @@ const PAGE_SIZE = 15;
 const ACTION_STATUSES = ["Confirmed", "Processing", "Shipped"]; // statuses that wait for the admin
 
 export default function OrdersPage() {
+  const { t } = useI18n();
   // ?status=Confirmed in the URL → the overview page can link straight to "new orders"
   const [params, setParams] = useSearchParams();
   const status = params.get("status") ?? "";
@@ -61,11 +63,11 @@ export default function OrdersPage() {
 
   return (
     <>
-      <PageHeader title="الطلبات" subtitle="اضغط على أي طلب عشان تشوفه وتنقله للخطوة الجاية." />
+      <PageHeader title={t("orders.title")} subtitle={t("orders.subtitle")} />
 
-      <div className="chips" role="group" aria-label="فلترة بالحالة">
+      <div className="chips" role="group" aria-label={t("orders.filterByStatus")}>
         <button type="button" className="chip" aria-pressed={!status} onClick={() => pickStatus("")}>
-          الكل
+          {t("common.all")}
         </button>
         {STATUS_FILTERS.map((s) => (
           <button key={s} type="button" className="chip" aria-pressed={status === s} onClick={() => pickStatus(s)}>
@@ -76,13 +78,13 @@ export default function OrdersPage() {
       </div>
 
       <div className="toolbar">
-        <SearchInput value={orderNumber} onChange={setOrderNumber} placeholder="رقم الطلب…" label="البحث برقم الطلب" />
+        <SearchInput value={orderNumber} onChange={setOrderNumber} placeholder={t("orders.searchPlaceholder")} label={t("orders.searchLabel")} />
         <label className="small muted">
-          من{" "}
+          {t("orders.from")}{" "}
           <input type="date" value={startDate} max={endDate || undefined} onChange={(e) => setStartDate(e.target.value)} />
         </label>
         <label className="small muted">
-          لحد <input type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} />
+          {t("orders.to")} <input type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} />
         </label>
         {hasFilters && (
           <button
@@ -95,20 +97,20 @@ export default function OrdersPage() {
               setEndDate("");
             }}
           >
-            امسح الفلاتر
+            {t("orders.clearFilters")}
           </button>
         )}
       </div>
 
       {error && <ErrorMessage error={error} onRetry={reload} />}
-      {isLoading && !data && <Loading text="بنجيب الطلبات…" />}
+      {isLoading && !data && <Loading text={t("orders.loading")} />}
 
       {data && data.items.length === 0 && (
         <div className="table-wrap">
           <EmptyState
             icon="orders"
-            title={hasFilters ? "مفيش طلبات بالفلاتر دي" : "لسه مفيش طلبات"}
-            text={hasFilters ? "جرّب تغيّر الحالة أو التاريخ." : "أول ما عميل يطلب من المتجر هيظهر هنا."}
+            title={hasFilters ? t("orders.emptyFilteredTitle") : t("orders.emptyTitle")}
+            text={hasFilters ? t("orders.emptyFilteredText") : t("orders.emptyText")}
           />
         </div>
       )}
@@ -119,20 +121,20 @@ export default function OrdersPage() {
             <table className="table">
               <thead>
                 <tr>
-                  <th>رقم الطلب</th>
-                  <th>العميل</th>
-                  <th>التاريخ</th>
-                  <th>الدفع</th>
-                  <th>الإجمالي</th>
-                  <th>الحالة</th>
+                  <th>{t("orders.colNumber")}</th>
+                  <th>{t("orders.colCustomer")}</th>
+                  <th>{t("orders.colDate")}</th>
+                  <th>{t("orders.colPayment")}</th>
+                  <th>{t("orders.colTotal")}</th>
+                  <th>{t("orders.colStatus")}</th>
                   <th>
-                    <span className="sr-only">الخطوة الجاية</span>
+                    <span className="sr-only">{t("orders.colNext")}</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {data.items.map((order) => {
-                  const next = NEXT_ACTION[order.status];
+                  const next = nextAction(order.status);
                   return (
                     <tr key={order.id} className="clickable" onClick={() => setOpenOrder(order)}>
                       <td>
@@ -140,7 +142,7 @@ export default function OrdersPage() {
                       </td>
                       <td>{order.customerName}</td>
                       <td className="muted">{formatDateTime(order.createdOn)}</td>
-                      <td>{PAYMENT_METHOD[order.paymentMethod] ?? order.paymentMethod}</td>
+                      <td>{paymentMethodLabel(order.paymentMethod)}</td>
                       <td className="money">{formatPrice(order.totalAmount)}</td>
                       <td>
                         <Badge tone={statusTone(order.status)}>{statusShort(order.status)}</Badge>
@@ -160,7 +162,7 @@ export default function OrdersPage() {
                               {next.label}
                             </button>
                           ) : (
-                            <button type="button" className="icon-btn" aria-label={`افتح طلب ${order.orderNumber}`}>
+                            <button type="button" className="icon-btn" aria-label={t("orders.open", { number: order.orderNumber })}>
                               <Icon name="eye" size={18} />
                             </button>
                           )}

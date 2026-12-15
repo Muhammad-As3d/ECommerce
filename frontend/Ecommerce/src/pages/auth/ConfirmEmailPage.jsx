@@ -3,15 +3,17 @@ import { confirmEmail } from "../../api/authApi";
 import { useApi } from "../../hooks/useApi";
 import { Loading } from "../../components/StateMessage";
 import AuthCard from "./AuthCard";
+import { useI18n } from "../../i18n";
 
 // Opened from the email link: /auth/confirm-email?userId=...&code=...
 export default function ConfirmEmailPage() {
   const [params] = useSearchParams();
   const userId = params.get("userId");
   const code = params.get("code");
+  const { t } = useI18n();
 
   const { error, isLoading } = useApi(async () => {
-    if (!userId || !code) throw new Error("اللينك ناقص. افتح اللينك من الإيميل تاني.");
+    if (!userId || !code) throw new Error(t("errors.missingLink"));
     try {
       return await confirmEmail(userId, code);
     } catch (err) {
@@ -23,24 +25,28 @@ export default function ConfirmEmailPage() {
 
   if (isLoading) {
     return (
-      <AuthCard title="بنأكد الإيميل…">
-        <Loading text="لحظة واحدة" />
+      <AuthCard title={t("auth.confirm.confirming")}>
+        <Loading text={t("auth.confirm.wait")} />
       </AuthCard>
     );
   }
 
   if (error) {
     return (
-      <AuthCard title="ماقدرناش نأكد الإيميل" subtitle={error.message} footer={<Link to="/auth/login">تسجيل الدخول</Link>}>
-        <p className="muted">ممكن يكون اللينك قديم. سجّل دخول وهنديك اختيار تبعت لينك جديد.</p>
+      <AuthCard
+        title={t("auth.confirm.failedTitle")}
+        subtitle={error.message}
+        footer={<Link to="/auth/login">{t("common.login")}</Link>}
+      >
+        <p className="muted">{t("auth.confirm.failedHint")}</p>
       </AuthCard>
     );
   }
 
   return (
-    <AuthCard title="الإيميل اتأكد" subtitle="حسابك جاهز. سجّل دخول وابدأ اطلب.">
+    <AuthCard title={t("auth.confirm.doneTitle")} subtitle={t("auth.confirm.doneText")}>
       <Link to="/auth/login" className="btn btn-primary btn-block">
-        تسجيل الدخول
+        {t("common.login")}
       </Link>
     </AuthCard>
   );

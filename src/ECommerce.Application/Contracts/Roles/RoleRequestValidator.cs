@@ -2,7 +2,7 @@
 
 public class RoleRequestValidator : AbstractValidator<RoleRequest>
 {
-    public RoleRequestValidator()
+    public RoleRequestValidator(IStringLocalizer localizer)
     {
         RuleFor(x => x.Name)
             .NotEmpty()
@@ -14,7 +14,8 @@ public class RoleRequestValidator : AbstractValidator<RoleRequest>
 
         RuleFor(x => x.Permissions)
             .Must(x => x.Distinct().Count() == x.Count)
-            .WithMessage("You cannot add duplicated permissions for the same role")
+            .WithErrorCode("Validation.DuplicatedPermissions")
+            .WithMessage(_ => localizer["Validation.DuplicatedPermissions"].Value)
             .When(x => x.Permissions != null);
     }
 }  

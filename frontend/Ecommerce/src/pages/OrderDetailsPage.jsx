@@ -7,18 +7,20 @@ import AddressCard from "../components/AddressCard";
 import { Field, FormError } from "../components/Field";
 import StatusBadge from "../components/StatusBadge";
 import { ErrorMessage, Loading } from "../components/StateMessage";
-import { canCancel, PAYMENT_METHODS, statusInfo } from "../utils/orderStatus";
+import { canCancel, paymentMethodLabel, statusInfo } from "../utils/orderStatus";
 import { formatDate, formatDateTime, formatNumber, formatPrice } from "../utils/format";
+import { useI18n } from "../i18n";
 
 export default function OrderDetailsPage() {
   const { orderId } = useParams();
   const [params] = useSearchParams();
+  const { t } = useI18n();
 
   // two independent requests at the same time
   const order = useApi(() => ordersApi.getOrder(orderId), [orderId]);
   const history = useApi(() => ordersApi.getOrderHistory(orderId), [orderId]);
 
-  const [payError, setPayError] = useState(params.get("paymentError") ? "ماقدرناش نفتح صفحة الدفع. جرّب تاني." : null);
+  const [payError, setPayError] = useState(params.get("paymentError") ? t("errors.paymentPageFailed") : null);
   const [isPaying, setIsPaying] = useState(false);
 
   if (order.isLoading) return <Loading />;
@@ -48,14 +50,14 @@ export default function OrderDetailsPage() {
     <div className="container page">
       {params.get("placed") && (
         <div className="banner-good" role="status">
-          طلبك اتسجّل! هنكلمك قبل ما المندوب يوصل.
+          {t("order.placed")}
         </div>
       )}
 
       <header className="page-head order-head">
         <div>
           <h1 dir="ltr">#{o.orderNumber}</h1>
-          <p>اتطلب {formatDateTime(o.createdOn)}</p>
+          <p>{t("order.orderedOn", { date: formatDateTime(o.createdOn) })}</p>
         </div>
         <StatusBadge status={o.status} />
       </header>
@@ -63,7 +65,7 @@ export default function OrderDetailsPage() {
       <div className="two-col">
         <div className="steps">
           <section className="panel">
-            <h2>المنتجات</h2>
+            <h2>{t("order.items")}</h2>
             <ul className="summary-items">
               {o.items.map((item) => (
                 <li key={item.id}>
@@ -77,7 +79,7 @@ export default function OrderDetailsPage() {
           </section>
 
           <section className="panel">
-            <h2>حالة الطلب</h2>
+            <h2>{t("order.status")}</h2>
             {history.isLoading && <Loading />}
             {history.data && (
               <ol className="timeline">
@@ -91,52 +93,52 @@ export default function OrderDetailsPage() {
             )}
             {o.estimatedDeliveryFrom && (
               <p className="muted">
-                الوصول المتوقع: من {formatDate(o.estimatedDeliveryFrom)} لـ {formatDate(o.estimatedDeliveryTo)}
+                {t("order.eta", { from: formatDate(o.estimatedDeliveryFrom), to: formatDate(o.estimatedDeliveryTo) })}
               </p>
             )}
           </section>
 
           <section className="panel">
-            <h2>عنوان الشحن</h2>
+            <h2>{t("order.shippingAddress")}</h2>
             <AddressCard fullName={o.shippingAddress.fullName} address={o.shippingAddress} />
           </section>
         </div>
 
         <aside className="panel summary">
-          <h2>الحساب</h2>
+          <h2>{t("order.bill")}</h2>
           <dl className="totals">
             <div>
-              <dt>المجموع</dt>
+              <dt>{t("totals.subtotal")}</dt>
               <dd>{formatPrice(o.subTotal)}</dd>
             </div>
             {o.discountAmount > 0 && (
               <div>
-                <dt>الخصم</dt>
+                <dt>{t("totals.discount")}</dt>
                 <dd>− {formatPrice(o.discountAmount)}</dd>
               </div>
             )}
             <div>
-              <dt>الشحن</dt>
+              <dt>{t("totals.shipping")}</dt>
               <dd>{formatPrice(o.shippingFee)}</dd>
             </div>
             {o.taxAmount > 0 && (
               <div>
-                <dt>الضريبة</dt>
+                <dt>{t("totals.tax")}</dt>
                 <dd>{formatPrice(o.taxAmount)}</dd>
               </div>
             )}
             <div className="totals-grand">
-              <dt>الإجمالي</dt>
+              <dt>{t("totals.total")}</dt>
               <dd>{formatPrice(o.totalAmount)}</dd>
             </div>
           </dl>
-          <p className="muted">الدفع: {PAYMENT_METHODS[o.paymentMethod] ?? o.paymentMethod}</p>
+          <p className="muted">{t("order.payment", { method: paymentMethodLabel(o.paymentMethod) })}</p>
 
           {needsPayment && (
             <>
               <FormError>{payError}</FormError>
               <button type="button" className="btn btn-primary btn-block" onClick={payNow} disabled={isPaying}>
-                {isPaying ? "بنفتح صفحة الدفع…" : "ادفع دلوقتي"}
+                {isPaying ? t("order.openingPayment") : t("order.payNow")}
               </button>
             </>
           )}
@@ -144,7 +146,7 @@ export default function OrderDetailsPage() {
           {canCancel(o.status) && <CancelOrder orderId={o.id} onCancelled={reloadAll} />}
 
           <Link to="/orders" className="back-link">
-            كل الطلبات
+            {t("order.allOrders")}
           </Link>
         </aside>
       </div>
@@ -157,11 +159,12 @@ function CancelOrder({ orderId, onCancelled }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState(null);
   const [isSending, setIsSending] = useState(false);
+  const { t } = useI18n();
 
   if (!isOpen) {
     return (
       <button type="button" className="btn btn-ghost btn-block danger" onClick={() => setIsOpen(true)}>
-        إلغاء الطلب
+        {t("order.cancel")}
       </button>
     );
   }
@@ -182,7 +185,7 @@ function CancelOrder({ orderId, onCancelled }) {
   return (
     <form className="cancel-form" onSubmit={handleSubmit}>
       <Field
-        label="ليه عايز تلغي الطلب؟"
+        label={t("order.cancelReason")}
         as="textarea"
         rows={3}
         required
@@ -192,10 +195,10 @@ function CancelOrder({ orderId, onCancelled }) {
       <FormError>{error}</FormError>
       <div className="form-actions">
         <button type="submit" className="btn btn-danger" disabled={isSending || !reason.trim()}>
-          {isSending ? "بنلغي…" : "ألغِ الطلب"}
+          {isSending ? t("order.cancelling") : t("order.confirmCancel")}
         </button>
         <button type="button" className="btn btn-ghost" onClick={() => setIsOpen(false)}>
-          رجوع
+          {t("common.back")}
         </button>
       </div>
     </form>

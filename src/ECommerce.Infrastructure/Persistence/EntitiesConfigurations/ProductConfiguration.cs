@@ -4,12 +4,12 @@ public class ProductConfiguration : AuditableEntityConfiguration<Product>
 {
     protected override void ConfigureEntity(EntityTypeBuilder<Product> builder)
     {
-        builder.Property(c => c.Name).HasMaxLength(200);
-
-        builder.Property(c => c.Description).HasMaxLength(500);
+        builder.Property(c => c.NameEn).IsRequired().HasMaxLength(200);
+        builder.Property(c => c.NameAr).IsRequired().HasMaxLength(200);
+        builder.Property(c => c.DescriptionEn).HasMaxLength(500);
+        builder.Property(c => c.DescriptionAr).HasMaxLength(500);
 
         builder.Property(c => c.Price).HasPrecision(10, 2);
-
         builder.Property(x => x.Sku)
             .IsRequired()
             .HasMaxLength(100);

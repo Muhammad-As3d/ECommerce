@@ -4,17 +4,18 @@ import { useState } from "react";
 import { getStatusHistory, markDelivered, markShipped, startProcessing } from "../api/ordersApi";
 import { useApi } from "../hooks/useApi";
 import { dateInputFromToday, dateInputToIso, formatDateTime, formatPrice } from "../utils/format";
-import { NEXT_ACTION, PAYMENT_METHOD, PAYMENT_STATUS, statusLabel, statusTone } from "../utils/orderStatus";
+import { useI18n } from "../i18n";
+import { nextAction, paymentMethodLabel, paymentStatusLabel, paymentStatusTone, statusLabel, statusTone } from "../utils/orderStatus";
 import Icon from "./Icon";
 import { useToast } from "./Toast";
 import { Badge, ErrorMessage, Field, FormError, Loading, Modal } from "./ui";
 
 export default function OrderPanel({ order, onClose, onChanged }) {
+  const { t } = useI18n();
   // the status changes while the panel is open (after an action), so keep our own copy
   const [status, setStatus] = useState(order.status);
   const history = useApi(() => getStatusHistory(order.id), [order.id, status]);
-  const next = NEXT_ACTION[status];
-  const payment = PAYMENT_STATUS[order.paymentStatus];
+  const next = nextAction(status);
 
   function handleDone(newStatus) {
     setStatus(newStatus);
@@ -22,7 +23,7 @@ export default function OrderPanel({ order, onClose, onChanged }) {
   }
 
   return (
-    <Modal open title={`طلب رقم ${order.orderNumber}`} onClose={onClose} size="lg">
+    <Modal open title={t("orderPanel.title", { number: order.orderNumber })} onClose={onClose} size="lg">
       <div className="stack">
         <div className="card-title" style={{ marginBottom: 0 }}>
           <Badge tone={statusTone(status)}>{statusLabel(status)}</Badge>
@@ -34,33 +35,33 @@ export default function OrderPanel({ order, onClose, onChanged }) {
         <div className="grid-2" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)" }}>
           <section>
             <h3 className="small muted" style={{ marginBottom: 8 }}>
-              بيانات الطلب
+              {t("orderPanel.info")}
             </h3>
             <dl className="info-list">
               <div>
-                <dt>العميل</dt>
+                <dt>{t("orderPanel.customer")}</dt>
                 <dd>{order.customerName}</dd>
               </div>
               <div>
-                <dt>طريقة الدفع</dt>
-                <dd>{PAYMENT_METHOD[order.paymentMethod] ?? order.paymentMethod}</dd>
+                <dt>{t("orderPanel.paymentMethod")}</dt>
+                <dd>{paymentMethodLabel(order.paymentMethod)}</dd>
               </div>
               <div>
-                <dt>حالة الدفع</dt>
+                <dt>{t("orderPanel.paymentStatus")}</dt>
                 <dd>
-                  <Badge tone={payment?.tone}>{payment?.label ?? order.paymentStatus}</Badge>
+                  <Badge tone={paymentStatusTone(order.paymentStatus)}>{paymentStatusLabel(order.paymentStatus)}</Badge>
                 </dd>
               </div>
               <div>
-                <dt>المنتجات</dt>
+                <dt>{t("orderPanel.products")}</dt>
                 <dd>{formatPrice(order.subTotal)}</dd>
               </div>
               <div>
-                <dt>الشحن</dt>
+                <dt>{t("orderPanel.shipping")}</dt>
                 <dd>{formatPrice(order.totalAmount - order.subTotal)}</dd>
               </div>
               <div>
-                <dt>الإجمالي</dt>
+                <dt>{t("orderPanel.total")}</dt>
                 <dd className="money">{formatPrice(order.totalAmount)}</dd>
               </div>
             </dl>
@@ -68,7 +69,7 @@ export default function OrderPanel({ order, onClose, onChanged }) {
 
           <section>
             <h3 className="small muted" style={{ marginBottom: 8 }}>
-              الطلب مشي إزاي
+              {t("orderPanel.history")}
             </h3>
             {history.isLoading && <Loading />}
             {history.error && <ErrorMessage error={history.error} onRetry={history.reload} />}
@@ -87,15 +88,16 @@ export default function OrderPanel({ order, onClose, onChanged }) {
 
         <p className="callout is-info">
           <Icon name="alert" size={18} />
-          المنتجات وعنوان الشحن مش ظاهرين هنا لأن الباك إند لسه مفيهوش endpoint للأدمن يجيب تفاصيل طلب واحد.
+          {t("orderPanel.noDetails")}
         </p>
       </div>
     </Modal>
   );
 }
 
-// "الخطوة الجاية": one big button (and, for shipping, the shipping form)
+// "Next step": one big button (and, for shipping, the shipping form)
 function NextStep({ order, action, onDone }) {
+  const { t } = useI18n();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -115,7 +117,7 @@ function NextStep({ order, action, onDone }) {
       if (action.key === "process") result = await startProcessing(order.id);
       if (action.key === "deliver") result = await markDelivered(order.id);
       if (action.key === "ship") {
-        if (ship.to < ship.from) throw new Error("تاريخ \"لحد\" لازم يكون بعد تاريخ \"من\".");
+        if (ship.to < ship.from) throw new Error(t("orderPanel.dateOrder"));
         result = await markShipped(order.id, {
           shippingProvider: ship.shippingProvider.trim(),
           trackingNumber: ship.trackingNumber.trim(),
@@ -123,7 +125,7 @@ function NextStep({ order, action, onDone }) {
           estimatedDeliveryTo: dateInputToIso(ship.to),
         });
       }
-      toast.success(`طلب ${order.orderNumber}: ${statusLabel(result.status)} ✓`);
+      toast.success(t("orderPanel.done", { number: order.orderNumber, status: statusLabel(result.status) }));
       onDone(result.status);
     } catch (err) {
       setError(err.message);
@@ -137,16 +139,16 @@ function NextStep({ order, action, onDone }) {
   return (
     <form className="next-step" onSubmit={run}>
       <p>
-        <strong>الخطوة الجاية: </strong>
+        <strong>{t("orderPanel.nextStep")}</strong>
         {action.hint}
       </p>
 
       {action.key === "ship" && (
         <div className="form-grid">
-          <Field label="شركة الشحن" required maxLength={100} value={ship.shippingProvider} onChange={set("shippingProvider")} placeholder="مثلًا: بوسطة" />
-          <Field label="رقم التتبع" required maxLength={100} dir="ltr" value={ship.trackingNumber} onChange={set("trackingNumber")} />
-          <Field label="هيوصل من يوم" type="date" required value={ship.from} onChange={set("from")} />
-          <Field label="لحد يوم" type="date" required min={ship.from} value={ship.to} onChange={set("to")} />
+          <Field label={t("orderPanel.shippingProvider")} required maxLength={100} value={ship.shippingProvider} onChange={set("shippingProvider")} placeholder={t("orderPanel.providerPlaceholder")} />
+          <Field label={t("orderPanel.trackingNumber")} required maxLength={100} dir="ltr" value={ship.trackingNumber} onChange={set("trackingNumber")} />
+          <Field label={t("orderPanel.deliveryFrom")} type="date" required value={ship.from} onChange={set("from")} />
+          <Field label={t("orderPanel.deliveryTo")} type="date" required min={ship.from} value={ship.to} onChange={set("to")} />
         </div>
       )}
 
@@ -155,7 +157,7 @@ function NextStep({ order, action, onDone }) {
       <div>
         <button type="submit" className="btn btn-primary" disabled={busy}>
           <Icon name={action.icon} size={18} />
-          {busy ? "لحظة…" : action.label}
+          {busy ? t("common.wait") : action.label}
         </button>
       </div>
     </form>

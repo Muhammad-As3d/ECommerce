@@ -2,8 +2,10 @@
 // - turns the body into JSON
 // - with { auth: true } adds "Authorization: Bearer <token>"
 // - if the token expired, calls /Auth/refresh once and retries the request
+// - sends "Accept-Language: ar | en" so the backend answers (product names, error messages) in the chosen language
 // - converts ProblemDetails errors into a readable ApiError
 import { getSession, sessionFromAuthResponse, setSession } from "./session";
+import { getLang, t } from "../i18n";
 
 export class ApiError extends Error {
   constructor(message, status, code, fieldErrors) {
@@ -14,17 +16,32 @@ export class ApiError extends Error {
   }
 }
 
+// The backend already translated the text (it reads Accept-Language), so we show it as-is:
+//   validation (400)   → { title, errors: { Email: ["..."] } }
+//   business error     → { title, detail: "This product is already in your cart.", code: "Cart.ProductIsOnCart" }
+//   anything else      → { title: "An unexpected error occurred." }
+// Our own words are only the fallback when the response has no body at all.
 function messageFromProblem(problem, status) {
   if (problem?.errors) return Object.values(problem.errors).flat().join(" ");
   if (problem?.detail) return problem.detail;
-  if (status === 401) return "لازم تسجّل دخول الأول.";
-  if (status === 403) return "الحساب ده مش مسموح له بالعملية دي.";
-  if (status === 404) return "مش لاقيين اللي بتدوّر عليه.";
-  return "حصلت مشكلة في السيرفر، جرّب تاني.";
+  if (status === 401) return t("errors.loginFirst");
+  if (status === 403) return t("errors.forbidden");
+  if (status === 404) return t("errors.notFound");
+  if (problem?.title) return problem.title;
+  return t("errors.server");
+}
+
+// Validation errors of one field, whatever case the backend used for its name:
+//   fieldError(error, "email") → "Email is required."
+export function fieldError(error, field) {
+  const errors = error?.fieldErrors;
+  if (!errors) return undefined;
+  const key = Object.keys(errors).find((name) => name.toLowerCase() === field.toLowerCase());
+  return key ? errors[key].join(" ") : undefined;
 }
 
 async function send(path, { method, body, token }) {
-  const headers = {};
+  const headers = { "Accept-Language": getLang() };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
@@ -35,7 +52,7 @@ async function send(path, { method, body, token }) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError("مش قادرين نوصل للسيرفر. اتأكد إن الـ API شغال.", 0);
+    throw new ApiError(t("errors.network"), 0);
   }
 }
 
@@ -71,11 +88,11 @@ export async function apiFetch(path, { method = "GET", body, auth = false } = {}
 
   if (auth) {
     let session = getSession();
-    if (!session) throw new ApiError("لازم تسجّل دخول الأول.", 401);
+    if (!session) throw new ApiError(t("errors.loginFirst"), 401);
 
     // token about to expire (less than 30s left)? renew it before sending
     if (session.expiresAt - Date.now() < 30_000) {
-      if (!(await refreshSession())) throw new ApiError("انتهت الجلسة، سجّل دخول تاني.", 401);
+      if (!(await refreshSession())) throw new ApiError(t("errors.sessionExpired"), 401);
       session = getSession();
     }
     token = session.token;

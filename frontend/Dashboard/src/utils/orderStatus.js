@@ -1,41 +1,62 @@
-// OrderStatus enum (serialized as a string) → Arabic label, badge color, and the admin's next step.
+// OrderStatus enum (serialized as a string) → label, badge color, and the admin's next step.
 // Admin flow (Order.cs):  Confirmed → Processing → Shipped → Delivered
-export const ORDER_STATUS = {
-  PendingPayment: { label: "مستني الدفع", tone: "warn" },
-  Confirmed: { label: "جديد — مستني التجهيز", short: "جديد", tone: "info" },
-  Processing: { label: "بيتجهز", tone: "warn" },
-  Shipped: { label: "اتشحن", tone: "ink" },
-  Delivered: { label: "اتسلّم", tone: "good" },
-  Cancelled: { label: "اتلغى", tone: "muted" },
-  PaymentFailed: { label: "الدفع فشل", tone: "bad" },
-  ReturnRequested: { label: "طلب إرجاع", tone: "warn" },
-  Returned: { label: "اترجع", tone: "muted" },
-  Refunded: { label: "اتردت الفلوس", tone: "muted" },
+// Labels come from i18n ("orderStatus.Confirmed"…) and are translated when READ (inside the
+// functions below), not when this file loads — so they follow the language switch.
+import { t } from "../i18n";
+
+const STATUS_TONE = {
+  PendingPayment: "warn",
+  Confirmed: "info",
+  Processing: "warn",
+  Shipped: "ink",
+  Delivered: "good",
+  Cancelled: "muted",
+  PaymentFailed: "bad",
+  ReturnRequested: "warn",
+  Returned: "muted",
+  Refunded: "muted",
 };
 
-export const statusLabel = (status) => ORDER_STATUS[status]?.label ?? status;
-export const statusShort = (status) => ORDER_STATUS[status]?.short ?? statusLabel(status);
-export const statusTone = (status) => ORDER_STATUS[status]?.tone ?? "muted";
+// t() returns the key itself when there is no text → unknown enum value? show it as-is
+function translated(key, fallback) {
+  const text = t(key);
+  return text === key ? fallback : text;
+}
+
+export const statusLabel = (status) => translated(`orderStatus.${status}`, status);
+// short label for chips / badges: "جديد" instead of "جديد — مستني التجهيز"
+export const statusShort = (status) => translated(`orderStatus.${status}Short`, statusLabel(status));
+export const statusTone = (status) => STATUS_TONE[status] ?? "muted";
 
 // Chips above the orders table, in the order the admin works through them
 export const STATUS_FILTERS = ["Confirmed", "Processing", "Shipped", "Delivered", "PendingPayment", "PaymentFailed", "Cancelled"];
 
 // What the admin can do next for each status (the backend rejects anything else with 409)
-export const NEXT_ACTION = {
-  Confirmed: { key: "process", label: "ابدأ التجهيز", icon: "play", hint: "الطلب اتأكد. ابدأ جهّزه عشان تقدر تشحنه." },
-  Processing: { key: "ship", label: "اشحن الطلب", icon: "truck", hint: "لما الطلب يخرج مع شركة الشحن، سجّل رقم التتبع." },
-  Shipped: { key: "deliver", label: "اتسلّم للعميل", icon: "done", hint: "أكّد إن العميل استلم. لو الدفع كاش هيتسجل إنه اتدفع." },
+const NEXT_ACTIONS = {
+  Confirmed: { key: "process", icon: "play" },
+  Processing: { key: "ship", icon: "truck" },
+  Shipped: { key: "deliver", icon: "done" },
 };
 
-export const PAYMENT_METHOD = { CashOnDelivery: "كاش عند الاستلام", Card: "كارت", ApplePay: "Apple Pay" };
+// → { key: "ship", icon: "truck", label: "اشحن الطلب", hint: "…" } or undefined (no step for this status)
+export function nextAction(status) {
+  const action = NEXT_ACTIONS[status];
+  if (!action) return undefined;
+  return { ...action, label: t(`nextAction.${action.key}`), hint: t(`nextAction.${action.key}Hint`) };
+}
 
-export const PAYMENT_STATUS = {
-  Pending: { label: "لسه", tone: "muted" },
-  RequiresAction: { label: "محتاج إجراء", tone: "warn" },
-  Processing: { label: "جاري", tone: "warn" },
-  Succeeded: { label: "اتدفع", tone: "good" },
-  Failed: { label: "فشل", tone: "bad" },
-  Cancelled: { label: "اتلغى", tone: "muted" },
-  PartiallyRefunded: { label: "مردود جزئي", tone: "muted" },
-  Refunded: { label: "اتردّ", tone: "muted" },
+export const paymentMethodLabel = (method) => translated(`paymentMethod.${method}`, method);
+
+const PAYMENT_TONE = {
+  Pending: "muted",
+  RequiresAction: "warn",
+  Processing: "warn",
+  Succeeded: "good",
+  Failed: "bad",
+  Cancelled: "muted",
+  PartiallyRefunded: "muted",
+  Refunded: "muted",
 };
+
+export const paymentStatusLabel = (status) => translated(`paymentStatus.${status}`, status);
+export const paymentStatusTone = (status) => PAYMENT_TONE[status] ?? "muted";

@@ -2,14 +2,15 @@ namespace ECommerce.Application.Features.Orders.Commands.OrderCheckout;
 
 public sealed class OrderCheckoutCommandValidator : AbstractValidator<OrderCheckoutCommand>
 {
-    public OrderCheckoutCommandValidator()
+    public OrderCheckoutCommandValidator(IStringLocalizer localizer)
     {
         RuleFor(x => x.ShippingAddressId)
             .NotEmpty();
 
         RuleFor(x => x.PaymentMethod)
             .IsInEnum()
-            .WithMessage("Unsupported payment method.");
+            .WithErrorCode("Validation.UnsupportedPaymentMethod")
+            .WithMessage(_ => localizer["Validation.UnsupportedPaymentMethod"].Value);
 
         RuleFor(x => x.CouponCode)
             .MaximumLength(50)

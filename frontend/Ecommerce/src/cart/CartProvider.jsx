@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { CartContext } from "./CartContext";
 import { useAuth } from "../auth/AuthContext";
 import * as cartApi from "../api/cartApi";
+import { t } from "../i18n";
 
 export default function CartProvider({ children }) {
   const { isLoggedIn, user } = useAuth();
@@ -28,7 +29,8 @@ export default function CartProvider({ children }) {
   const handleError = useCallback(
     (error) => {
       if (error.status === 401) return goToLogin();
-      if (error.status === 403) return showNotice("error", "السلة متاحة لحسابات العملاء بس.");
+      if (error.status === 403) return showNotice("error", t("errors.cartCustomersOnly"));
+      // e.g. "Cart.InsufficientStock" — the API already wrote the message in the current language
       showNotice("error", error.message);
     },
     [goToLogin, showNotice],
@@ -103,7 +105,7 @@ export default function CartProvider({ children }) {
           existing
             ? cartApi.updateCartItem(existing.id, existing.quantity + quantity)
             : cartApi.addCartItem(product.id, quantity),
-        `اتضاف ${product.name} للسلة`,
+        t("cart.added", { name: product.name }),
       );
     },
     [isLoggedIn, items, mutate, goToLogin],
@@ -115,11 +117,11 @@ export default function CartProvider({ children }) {
   );
 
   const removeItem = useCallback(
-    (item) => mutate(item.id, () => cartApi.deleteCartItem(item.id), `اتشال ${item.productName} من السلة`),
+    (item) => mutate(item.id, () => cartApi.deleteCartItem(item.id), t("cart.removed", { name: item.productName })),
     [mutate],
   );
 
-  const clear = useCallback(() => mutate("clear", () => cartApi.clearCart(), "السلة فضيت"), [mutate]);
+  const clear = useCallback(() => mutate("clear", () => cartApi.clearCart(), t("cart.cleared")), [mutate]);
 
   const value = useMemo(
     () => ({

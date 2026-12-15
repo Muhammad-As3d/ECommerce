@@ -1,14 +1,17 @@
-// The frame around every dashboard page: sidebar (right) + the page itself (left).
-// Each sidebar link shows only if the logged-in admin can use that screen (see auth/access.js).
+// The frame around every dashboard page: sidebar (on the right in Arabic, on the left in English)
+// + the page itself. Each sidebar link shows only if the logged-in admin can use that screen (see auth/access.js).
 import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import { NAV_ITEMS } from "../auth/access";
+import { useI18n } from "../i18n";
 import BeanMark from "./BeanMark";
 import Icon from "./Icon";
+import LanguageSwitch from "./LanguageSwitch";
 
 export default function Layout() {
   const { user, logout, canSee } = useAuth();
+  const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
   const [lastPath, setLastPath] = useState(pathname);
@@ -25,36 +28,37 @@ export default function Layout() {
   return (
     <div className="shell">
       <div className="mobile-top">
-        <button type="button" className="icon-btn" aria-label="افتح القائمة" onClick={() => setMenuOpen(true)}>
+        <button type="button" className="icon-btn" aria-label={t("nav.openMenu")} onClick={() => setMenuOpen(true)}>
           <Icon name="menu" />
         </button>
-        لوحة التحكم
+        {t("brand.dashboard")}
+        <LanguageSwitch className="mobile-lang" />
       </div>
 
       {menuOpen && (
-        <button type="button" className="sidebar-backdrop" aria-label="اقفل القائمة" onClick={() => setMenuOpen(false)} />
+        <button type="button" className="sidebar-backdrop" aria-label={t("nav.closeMenu")} onClick={() => setMenuOpen(false)} />
       )}
 
       <aside className={menuOpen ? "sidebar is-open" : "sidebar"}>
         <Link to="/" className="sidebar-brand">
           <BeanMark />
           <div>
-            <strong>محمصة النيل</strong>
-            <span>لوحة التحكم</span>
+            <strong>{t("brand.name")}</strong>
+            <span>{t("brand.dashboard")}</span>
           </div>
         </Link>
 
-        <nav aria-label="أقسام لوحة التحكم">
+        <nav aria-label={t("nav.label")}>
           {groups.map((group) => {
             const items = NAV_ITEMS.filter((item) => item.group === group && canSee(item));
             if (items.length === 0) return null;
             return (
               <div key={group}>
-                {group && <p className="nav-group-title">{group}</p>}
+                {group && <p className="nav-group-title">{t(`nav.groups.${group}`)}</p>}
                 {items.map((item) => (
                   <NavLink key={item.to} to={item.to} end={item.to === "/"} className="nav-link">
                     <Icon name={item.icon} />
-                    {item.label}
+                    {t(item.label)}
                   </NavLink>
                 ))}
               </div>
@@ -74,15 +78,19 @@ export default function Layout() {
               <span>{user.email}</span>
             </div>
           </div>
+          <LanguageSwitch />
           <button type="button" className="nav-link btn-ghost" onClick={logout} style={{ border: 0, background: "none" }}>
             <Icon name="logout" />
-            تسجيل الخروج
+            {t("nav.logout")}
           </button>
         </div>
       </aside>
 
       <main className="content">
-        <Outlet />
+        {/* key = pathname → replays the enter animation on every page change */}
+        <div key={pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

@@ -4,7 +4,7 @@ namespace ECommerce.Application.Contracts.Authentication;
 
 public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
 {
-    public RegisterRequestValidator()
+    public RegisterRequestValidator(IStringLocalizer localizer)
     {
         RuleFor(x => x.FirstName)
             .Length(3, 100)
@@ -21,6 +21,7 @@ public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
         RuleFor(x => x.Password)
             .NotEmpty()
             .Matches(RegexPattern.Password)
-            .WithMessage("password should be at least 8 digits and contains upperCase, lowercase, NonAlphanumeric");
+            .WithErrorCode("Validation.WeakPassword")
+            .WithMessage(_ => localizer["Validation.WeakPassword"].Value);
     }
 }

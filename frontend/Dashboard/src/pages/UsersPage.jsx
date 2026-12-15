@@ -3,7 +3,9 @@ import { useAuth } from "../auth/AuthContext";
 import { ADMIN_ROLE, P } from "../auth/access";
 import { createUser, getRoles, getUsers, toggleUser, unlockUser, updateUser } from "../api/usersApi";
 import { useApi } from "../hooks/useApi";
+import { fieldError } from "../api/client";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
+import { useI18n } from "../i18n";
 import { initials } from "../utils/format";
 import { isStrongPassword, PASSWORD_RULES } from "../utils/password";
 import Icon from "../components/Icon";
@@ -25,17 +27,11 @@ import {
 
 const PAGE_SIZE = 15;
 const CUSTOMER_ROLE = "Customer";
-const fieldError = (err, key) => err?.fieldErrors?.[key]?.join(" ");
-
-const USER_ERRORS = {
-  "User.DuplicatedEmail": "فيه حساب تاني بنفس الإيميل ده.",
-  "User.InvalidRoles": "فيه دور من اللي اخترتهم مش موجود أو موقوف.",
-  "User.IsDisabled": "الحساب ده موقوف. شغّله الأول عشان تعدّله.",
-};
-const message = (err) => USER_ERRORS[err.code] ?? err.message;
+// Errors like User.DuplicatedEmail / User.InvalidRoles come translated from the API → err.message.
 
 export default function UsersPage() {
   const { can, canSee } = useAuth();
+  const { t } = useI18n();
   const toast = useToast();
 
   const [search, setSearch] = useState("");
@@ -75,9 +71,9 @@ export default function UsersPage() {
     try {
       await toggleUser(user.id);
       setData({ ...data, items: data.items.map((u) => (u.id === user.id ? { ...u, isDisabled: !u.isDisabled } : u)) });
-      toast.success(user.isDisabled ? `حساب ${user.firstName} رجع يشتغل` : `حساب ${user.firstName} اتوقف`);
+      toast.success(t(user.isDisabled ? "users.enabledToast" : "users.disabledToast", { name: user.firstName }));
     } catch (err) {
-      toast.error(message(err));
+      toast.error(err.message);
     } finally {
       setBusyId(null);
     }
@@ -87,9 +83,9 @@ export default function UsersPage() {
     setBusyId(user.id);
     try {
       await unlockUser(user.id);
-      toast.success(`${user.firstName} يقدر يسجّل دخول تاني دلوقتي ✓`);
+      toast.success(t("users.unlocked", { name: user.firstName }));
     } catch (err) {
-      toast.error(message(err));
+      toast.error(err.message);
     } finally {
       setBusyId(null);
     }
@@ -99,20 +95,20 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader title="المستخدمين" subtitle="العملاء وفريق العمل. حسابات الأدمن مش بتظهر هنا.">
+      <PageHeader title={t("users.title")} subtitle={t("users.subtitle")}>
         {can(P.usersAdd) && (
           <button type="button" className="btn btn-primary" onClick={() => setEditing({})}>
             <Icon name="plus" size={18} />
-            موظف جديد
+            {t("users.add")}
           </button>
         )}
       </PageHeader>
 
       <div className="toolbar">
-        <SearchInput value={search} onChange={setSearch} placeholder="الاسم أو الإيميل…" label="البحث في المستخدمين" />
-        <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="الدور">
-          <option value="">كل الأدوار</option>
-          <option value={CUSTOMER_ROLE}>عميل</option>
+        <SearchInput value={search} onChange={setSearch} placeholder={t("users.searchPlaceholder")} label={t("users.searchLabel")} />
+        <select value={role} onChange={(e) => setRole(e.target.value)} aria-label={t("users.role")}>
+          <option value="">{t("users.allRoles")}</option>
+          <option value={CUSTOMER_ROLE}>{t("users.customer")}</option>
           {roles.data
             ?.filter((r) => r.name !== ADMIN_ROLE)
             .map((r) => (
@@ -121,19 +117,19 @@ export default function UsersPage() {
               </option>
             ))}
         </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="الحالة">
-          <option value="">أي حالة</option>
-          <option value="active">شغّال</option>
-          <option value="disabled">موقوف</option>
+        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t("users.status")}>
+          <option value="">{t("users.anyStatus")}</option>
+          <option value="active">{t("common.active")}</option>
+          <option value="disabled">{t("common.disabled")}</option>
         </select>
       </div>
 
-      {isLoading && !data && <Loading text="بنجيب المستخدمين…" />}
+      {isLoading && !data && <Loading text={t("users.loading")} />}
       {error && <ErrorMessage error={error} onRetry={reload} />}
 
       {data?.items.length === 0 && (
         <div className="table-wrap">
-          <EmptyState icon="users" title={hasFilters ? "مفيش حد بالفلاتر دي" : "لسه مفيش مستخدمين"} />
+          <EmptyState icon="users" title={hasFilters ? t("users.emptyFilteredTitle") : t("users.emptyTitle")} />
         </div>
       )}
 
@@ -143,11 +139,11 @@ export default function UsersPage() {
             <table className="table">
               <thead>
                 <tr>
-                  <th>الاسم</th>
-                  <th>الدور</th>
-                  <th>الحساب شغّال</th>
+                  <th>{t("users.colName")}</th>
+                  <th>{t("users.colRole")}</th>
+                  <th>{t("users.colActive")}</th>
                   <th>
-                    <span className="sr-only">إجراءات</span>
+                    <span className="sr-only">{t("common.actions")}</span>
                   </th>
                 </tr>
               </thead>
@@ -173,7 +169,7 @@ export default function UsersPage() {
                         <div className="role-chips">
                           {user.roles.map((r) => (
                             <Badge key={r} tone={r === CUSTOMER_ROLE ? "muted" : "info"}>
-                              {r === CUSTOMER_ROLE ? "عميل" : r}
+                              {r === CUSTOMER_ROLE ? t("users.customer") : r}
                             </Badge>
                           ))}
                         </div>
@@ -182,7 +178,7 @@ export default function UsersPage() {
                         <Switch
                           checked={!user.isDisabled}
                           disabled={!can(P.usersDisable) || busyId === user.id}
-                          label={`حساب ${user.firstName} شغّال`}
+                          label={t("users.activeLabel", { name: user.firstName })}
                           onChange={() => (user.isDisabled ? toggle(user) : setToDisable(user))}
                         />
                       </td>
@@ -192,8 +188,8 @@ export default function UsersPage() {
                             <button
                               type="button"
                               className="icon-btn"
-                              title="فك القفل (لو اتقفل بعد محاولات دخول غلط)"
-                              aria-label={`فك قفل حساب ${user.firstName}`}
+                              title={t("users.unlockTitle")}
+                              aria-label={t("users.unlockLabel", { name: user.firstName })}
                               disabled={busyId === user.id}
                               onClick={() => unlock(user)}
                             >
@@ -204,8 +200,8 @@ export default function UsersPage() {
                             <button
                               type="button"
                               className="icon-btn"
-                              aria-label={`تعديل ${user.firstName}`}
-                              title={isCustomer ? "تعديل العملاء مش متاح لسه (شوف الملاحظة تحت)" : "تعديل"}
+                              aria-label={t("common.editName", { name: user.firstName })}
+                              title={isCustomer ? t("users.editCustomerTitle") : t("common.edit")}
                               disabled={isCustomer || user.isDisabled}
                               onClick={() => setEditing(user)}
                             >
@@ -226,7 +222,7 @@ export default function UsersPage() {
 
       <p className="callout is-info" style={{ marginTop: 16 }}>
         <Icon name="alert" size={18} />
-        تعديل العملاء مقفول: الباك إند بيستبدل كل أدوار المستخدم باللي بتبعته، ومش بيسمح بدور "Customer"، فالعميل كان هيتحول لموظف.
+        {t("users.callout")}
       </p>
 
       {editing && (
@@ -243,9 +239,9 @@ export default function UsersPage() {
 
       <ConfirmDialog
         open={!!toDisable}
-        title={`توقف حساب ${toDisable?.firstName}؟`}
-        text="مش هيقدر يسجّل دخول لحد ما تشغّله تاني. بياناته وطلباته هتفضل زي ما هي."
-        confirmLabel="أيوه، وقّفه"
+        title={t("users.confirmTitle", { name: toDisable?.firstName })}
+        text={t("users.confirmText")}
+        confirmLabel={t("common.yesDisable")}
         danger
         onConfirm={() => toggle(toDisable)}
         onClose={() => setToDisable(null)}
@@ -256,6 +252,7 @@ export default function UsersPage() {
 
 // Create (with password) or edit (without) a staff member. Roles = checkboxes.
 function UserModal({ user, roles, onClose, onSaved }) {
+  const { t } = useI18n();
   const toast = useToast();
   const [form, setForm] = useState({
     firstName: user?.firstName ?? "",
@@ -273,8 +270,8 @@ function UserModal({ user, roles, onClose, onSaved }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (form.roles.length === 0) return setError({ message: "اختار دور واحد على الأقل." });
-    if (!user && !isStrongPassword(form.password)) return setError({ message: "كلمة السر لسه مش مستوفية الشروط." });
+    if (form.roles.length === 0) return setError({ message: t("users.needRole") });
+    if (!user && !isStrongPassword(form.password)) return setError({ message: t("users.weakPassword") });
 
     setBusy(true);
     setError(null);
@@ -282,10 +279,10 @@ function UserModal({ user, roles, onClose, onSaved }) {
     try {
       if (user) await updateUser(user.id, body);
       else await createUser({ ...body, password: form.password });
-      toast.success(user ? "البيانات اتحفظت ✓" : `حساب ${body.firstName} اتعمل ويقدر يسجّل دخول على طول ✓`);
+      toast.success(user ? t("users.saved") : t("users.created", { name: body.firstName }));
       onSaved();
     } catch (err) {
-      setError(err.fieldErrors ? err : { message: message(err) });
+      setError(err);
       setBusy(false);
     }
   }
@@ -293,32 +290,32 @@ function UserModal({ user, roles, onClose, onSaved }) {
   return (
     <Modal
       open
-      title={user ? `تعديل ${user.firstName}` : "موظف جديد"}
+      title={user ? t("common.editName", { name: user.firstName }) : t("users.newTitle")}
       onClose={onClose}
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose}>
-            إلغاء
+            {t("common.cancel")}
           </button>
           <button type="submit" form="user-form" className="btn btn-primary" disabled={busy}>
-            {busy ? "بنحفظ…" : user ? "حفظ" : "إنشاء الحساب"}
+            {busy ? t("common.saving") : user ? t("common.save") : t("users.create")}
           </button>
         </>
       }
     >
       <form id="user-form" className="form-grid" onSubmit={handleSubmit}>
         <FormError>{error && !error.fieldErrors ? error.message : null}</FormError>
-        <Field label="الاسم الأول" required minLength={3} maxLength={100} value={form.firstName} onChange={set("firstName")} error={fieldError(error, "FirstName")} />
-        <Field label="اسم العيلة" required minLength={3} maxLength={100} value={form.lastName} onChange={set("lastName")} error={fieldError(error, "LastName")} />
-        <Field label="الإيميل" className="span-2" type="email" dir="ltr" required value={form.email} onChange={set("email")} error={fieldError(error, "Email")} />
+        <Field label={t("users.firstName")} required minLength={3} maxLength={100} value={form.firstName} onChange={set("firstName")} error={fieldError(error, "FirstName")} />
+        <Field label={t("users.lastName")} required minLength={3} maxLength={100} value={form.lastName} onChange={set("lastName")} error={fieldError(error, "LastName")} />
+        <Field label={t("users.email")} className="span-2" type="email" dir="ltr" required value={form.email} onChange={set("email")} error={fieldError(error, "Email")} />
 
         {!user && (
           <div className="span-2 form-stack" style={{ gap: 8 }}>
-            <Field label="كلمة السر" type="password" dir="ltr" autoComplete="new-password" required value={form.password} onChange={set("password")} error={fieldError(error, "Password")} />
-            <ul className="password-rules" aria-label="شروط كلمة السر">
+            <Field label={t("users.password")} type="password" dir="ltr" autoComplete="new-password" required value={form.password} onChange={set("password")} error={fieldError(error, "Password")} />
+            <ul className="password-rules" aria-label={t("users.passwordRules")}>
               {PASSWORD_RULES.map((rule) => (
-                <li key={rule.label} data-ok={rule.test(form.password)}>
-                  {rule.label}
+                <li key={rule.key} data-ok={rule.test(form.password)}>
+                  {t(`password.${rule.key}`)}
                 </li>
               ))}
             </ul>
@@ -326,9 +323,9 @@ function UserModal({ user, roles, onClose, onSaved }) {
         )}
 
         <fieldset className="span-2" style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 6 }}>الدور</legend>
+          <legend style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 6 }}>{t("users.role")}</legend>
           {roles.length === 0 ? (
-            <p className="muted small">مفيش أدوار متاحة. اعمل دور الأول من صفحة "الأدوار والصلاحيات".</p>
+            <p className="muted small">{t("users.noRoles")}</p>
           ) : (
             <div className="role-chips">
               {roles.map((r) => (

@@ -8,12 +8,13 @@ public class CreateCategoryCommandHandler(IUnitOfWork unitOfWork) : IRequestHand
     {
         var repo = _unitOfWork.Repository<Category>();
 
-        var isNameExists = await repo.AnyAsync(x => x.Name == request.Name, cancellationToken);
+        var isNameExists = await repo.AnyAsync(
+            x => x.NameEn == request.NameEn || x.NameAr == request.NameAr, cancellationToken);
 
         if (isNameExists)
             return CategoryErrors.DuplicatedName;
 
-        var category = Category.Create(request.Name, request.Description);
+        var category = Category.Create(request.NameEn, request.NameAr, request.DescriptionEn, request.DescriptionAr);
 
         await repo.AddAsync(category, cancellationToken);
 

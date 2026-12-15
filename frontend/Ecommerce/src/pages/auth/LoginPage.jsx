@@ -4,12 +4,14 @@ import { useAuth } from "../../auth/AuthContext";
 import { Field, FormError } from "../../components/Field";
 import AuthCard from "./AuthCard";
 import ResendConfirmation from "./ResendConfirmation";
+import { useI18n } from "../../i18n";
 
 // Only allow going back to our own pages after login (never an outside URL)
 const safeReturnTo = (value) => (value && value.startsWith("/") && !value.startsWith("//") ? value : "/");
 
 export default function LoginPage() {
   const { login, isLoggedIn } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const returnTo = safeReturnTo(params.get("returnTo"));
@@ -31,7 +33,8 @@ export default function LoginPage() {
       await login(email.trim(), password);
       navigate(returnTo, { replace: true });
     } catch (err) {
-      // RequireConfirmedEmail = true on the backend
+      // RequireConfirmedEmail = true on the backend. The code decides what we SHOW (the resend
+      // button); the text itself comes translated from the API (err.message).
       if (err.code === "User.EmailIsNotConfirmed") setNeedsConfirmation(true);
       setError(err.message);
       setIsSubmitting(false);
@@ -40,17 +43,18 @@ export default function LoginPage() {
 
   return (
     <AuthCard
-      title="تسجيل الدخول"
-      subtitle="ادخل عشان تكمّل طلبك وتتابع طلباتك."
+      title={t("auth.login.title")}
+      subtitle={t("auth.login.subtitle")}
       footer={
         <>
-          معندكش حساب؟ <Link to={`/auth/register?returnTo=${encodeURIComponent(returnTo)}`}>اعمل حساب جديد</Link>
+          {t("auth.login.noAccount")}{" "}
+          <Link to={`/auth/register?returnTo=${encodeURIComponent(returnTo)}`}>{t("auth.login.createAccount")}</Link>
         </>
       }
     >
       <form className="form-stack" onSubmit={handleSubmit}>
         <Field
-          label="البريد الإلكتروني"
+          label={t("auth.email")}
           type="email"
           dir="ltr"
           autoComplete="email"
@@ -59,7 +63,7 @@ export default function LoginPage() {
           onChange={(e) => setEmail(e.target.value)}
         />
         <Field
-          label="كلمة السر"
+          label={t("auth.password")}
           type="password"
           dir="ltr"
           autoComplete="current-password"
@@ -68,11 +72,11 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <Link to="/auth/forgot-password" className="small-link">
-          نسيت كلمة السر؟
+          {t("auth.login.forgot")}
         </Link>
-        <FormError>{needsConfirmation ? "لازم تأكد الإيميل الأول. افتح اللينك اللي بعتناهولك." : error}</FormError>
+        <FormError>{error}</FormError>
         <button type="submit" className="btn btn-primary btn-block" disabled={isSubmitting}>
-          {isSubmitting ? "بندخّلك…" : "ادخل"}
+          {isSubmitting ? t("auth.login.submitting") : t("auth.login.submit")}
         </button>
       </form>
       {needsConfirmation && <ResendConfirmation email={email.trim()} />}

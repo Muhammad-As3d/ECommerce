@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Field, FormError } from "./Field";
 import { GOVERNORATES } from "../utils/governorates";
+import { useI18n } from "../i18n";
 
 const EMPTY = { street: "", city: "", governorate: "", postalCode: "", phoneNumber: "" };
 
 // Used in checkout and in the account page. The API keeps one address per user,
 // so "save" is POST the first time and PUT after that (the parent decides).
-export default function AddressForm({ initial, onSave, onCancel, submitLabel = "احفظ العنوان" }) {
+export default function AddressForm({ initial, onSave, onCancel, submitLabel }) {
+  const { t, lang } = useI18n();
   const [form, setForm] = useState({ ...EMPTY, ...initial });
   const [error, setError] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -19,6 +21,7 @@ export default function AddressForm({ initial, onSave, onCancel, submitLabel = "
     setIsSaving(true);
     try {
       // AddressRequest: { street, city, governorate, country, postalCode, phoneNumber, isDefault }
+      // country is stored data, not UI text — the same value in both languages
       await onSave({ ...form, country: "مصر", isDefault: true });
     } catch (err) {
       setError(err.message);
@@ -29,18 +32,20 @@ export default function AddressForm({ initial, onSave, onCancel, submitLabel = "
 
   return (
     <form className="form-grid" onSubmit={handleSubmit}>
-      <Field label="المحافظة" as="select" required value={form.governorate} onChange={set("governorate")}>
+      <Field label={t("address.governorate")} as="select" required value={form.governorate} onChange={set("governorate")}>
         <option value="" disabled>
-          اختار المحافظة
+          {t("address.chooseGovernorate")}
         </option>
         {GOVERNORATES.map((g) => (
-          <option key={g}>{g}</option>
+          <option key={g.value} value={g.value}>
+            {lang === "ar" ? g.value : g.en}
+          </option>
         ))}
       </Field>
-      <Field label="المدينة / المنطقة" required maxLength={100} value={form.city} onChange={set("city")} />
+      <Field label={t("address.city")} required maxLength={100} value={form.city} onChange={set("city")} />
       <Field
-        label="العنوان بالتفصيل"
-        hint="الشارع، رقم العمارة، الدور، الشقة"
+        label={t("address.street")}
+        hint={t("address.streetHint")}
         required
         maxLength={100}
         value={form.street}
@@ -48,7 +53,7 @@ export default function AddressForm({ initial, onSave, onCancel, submitLabel = "
         className="span-2"
       />
       <Field
-        label="رقم الموبايل"
+        label={t("address.phone")}
         type="tel"
         dir="ltr"
         required
@@ -59,7 +64,7 @@ export default function AddressForm({ initial, onSave, onCancel, submitLabel = "
         onChange={set("phoneNumber")}
       />
       <Field
-        label="الرقم البريدي"
+        label={t("address.postalCode")}
         dir="ltr"
         required
         maxLength={100}
@@ -70,11 +75,11 @@ export default function AddressForm({ initial, onSave, onCancel, submitLabel = "
         <FormError>{error}</FormError>
         <div className="form-actions">
           <button type="submit" className="btn btn-primary" disabled={isSaving}>
-            {isSaving ? "بنحفظ…" : submitLabel}
+            {isSaving ? t("common.saving") : (submitLabel ?? t("address.save"))}
           </button>
           {onCancel && (
             <button type="button" className="btn btn-ghost" onClick={onCancel}>
-              إلغاء
+              {t("common.cancel")}
             </button>
           )}
         </div>

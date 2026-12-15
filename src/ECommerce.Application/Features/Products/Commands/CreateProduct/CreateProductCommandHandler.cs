@@ -7,8 +7,10 @@ internal class CreateProductCommandHandler(IUnitOfWork unitOfWork, IFileService 
     public async Task<Result<Guid>> Handle(CreateProductCommand request, CancellationToken cancellationToken)
     {
         var product = Product.Create(
-             request.Name,
-             request.Description,
+             request.NameEn,
+             request.NameAr,
+             request.DescriptionEn,
+             request.DescriptionAr,
              request.Stock,
              request.ModelYear,
              request.Price,

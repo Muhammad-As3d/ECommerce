@@ -4,8 +4,10 @@ namespace ECommerce.Application.Features.Products.Commands.CreateProduct;
 
 public record CreateProductCommand(
     Guid CategoryId,
-    string Name,
-    string Description,
+    string NameEn,
+    string NameAr,
+    string DescriptionEn,
+    string DescriptionAr,
     int Stock,
     int ModelYear,
     decimal Price,

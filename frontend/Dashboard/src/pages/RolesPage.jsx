@@ -3,12 +3,14 @@ import { Link, useNavigate } from "react-router";
 import { ADMIN_ROLE } from "../auth/access";
 import { getRoles, toggleRole } from "../api/usersApi";
 import { useApi } from "../hooks/useApi";
+import { useI18n } from "../i18n";
 import Icon from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { Badge, ConfirmDialog, EmptyState, ErrorMessage, Loading, PageHeader, Switch } from "../components/ui";
 
 // A role = a name + a list of permissions. Give a role to a staff member from the users page.
 export default function RolesPage() {
+  const { t } = useI18n();
   const toast = useToast();
   const navigate = useNavigate();
   const { data, error, isLoading, reload, setData } = useApi(() => getRoles(true), []);
@@ -21,7 +23,7 @@ export default function RolesPage() {
     try {
       await toggleRole(role.id);
       setData(data.map((r) => (r.id === role.id ? { ...r, isDeleted: !r.isDeleted } : r)));
-      toast.success(role.isDeleted ? `دور "${role.name}" رجع يشتغل` : `دور "${role.name}" اتوقف`);
+      toast.success(t(role.isDeleted ? "roles.enabledToast" : "roles.disabledToast", { name: role.name }));
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -31,10 +33,10 @@ export default function RolesPage() {
 
   return (
     <>
-      <PageHeader title="الأدوار والصلاحيات" subtitle="كل دور فيه مجموعة صلاحيات. ادّي الدور للموظف من صفحة المستخدمين.">
+      <PageHeader title={t("roles.title")} subtitle={t("roles.subtitle")}>
         <Link to="/roles/new" className="btn btn-primary">
           <Icon name="plus" size={18} />
-          دور جديد
+          {t("roles.new")}
         </Link>
       </PageHeader>
 
@@ -43,7 +45,7 @@ export default function RolesPage() {
 
       {data?.length === 0 && (
         <div className="table-wrap">
-          <EmptyState icon="shield" title="مفيش أدوار" />
+          <EmptyState icon="shield" title={t("roles.empty")} />
         </div>
       )}
 
@@ -52,11 +54,11 @@ export default function RolesPage() {
           <table className="table">
             <thead>
               <tr>
-                <th>الدور</th>
-                <th>الحالة</th>
-                <th>شغّال</th>
+                <th>{t("roles.colRole")}</th>
+                <th>{t("roles.colStatus")}</th>
+                <th>{t("roles.colActive")}</th>
                 <th>
-                  <span className="sr-only">فتح</span>
+                  <span className="sr-only">{t("roles.colOpen")}</span>
                 </th>
               </tr>
             </thead>
@@ -72,22 +74,22 @@ export default function RolesPage() {
                         </span>
                         <div>
                           <strong>{role.name}</strong>
-                          <span className="muted small">{isAdmin ? "كل الصلاحيات — مينفعش يتعدل" : "اضغط عشان تشوف أو تعدّل الصلاحيات"}</span>
+                          <span className="muted small">{isAdmin ? t("roles.adminHint") : t("roles.editHint")}</span>
                         </div>
                       </div>
                     </td>
-                    <td>{role.isDeleted ? <Badge tone="muted">موقوف</Badge> : <Badge tone="good">شغّال</Badge>}</td>
+                    <td>{role.isDeleted ? <Badge tone="muted">{t("common.disabled")}</Badge> : <Badge tone="good">{t("common.active")}</Badge>}</td>
                     <td onClick={(e) => e.stopPropagation()}>
                       <Switch
                         checked={!role.isDeleted}
                         disabled={isAdmin || busyId === role.id}
-                        label={`دور ${role.name} شغّال`}
+                        label={t("roles.activeLabel", { name: role.name })}
                         onChange={() => (role.isDeleted ? toggle(role) : setToDisable(role))}
                       />
                     </td>
                     <td>
                       <div className="row-actions">
-                        <button type="button" className="icon-btn" aria-label={`افتح دور ${role.name}`}>
+                        <button type="button" className="icon-btn" aria-label={t("roles.openLabel", { name: role.name })}>
                           <Icon name={isAdmin ? "eye" : "edit"} size={18} />
                         </button>
                       </div>
@@ -102,9 +104,9 @@ export default function RolesPage() {
 
       <ConfirmDialog
         open={!!toDisable}
-        title={`توقف دور "${toDisable?.name}"؟`}
-        text="مش هينفع تدّيه لموظفين جداد. الموظفين اللي معاهم الدور ده بالفعل لازم تراجعهم."
-        confirmLabel="أيوه، وقّفه"
+        title={t("roles.confirmTitle", { name: toDisable?.name })}
+        text={t("roles.confirmText")}
+        confirmLabel={t("common.yesDisable")}
         danger
         onConfirm={() => toggle(toDisable)}
         onClose={() => setToDisable(null)}

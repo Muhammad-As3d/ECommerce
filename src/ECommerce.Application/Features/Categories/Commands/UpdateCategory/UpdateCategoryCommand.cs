@@ -2,8 +2,10 @@
 
 public record UpdateCategoryCommand(
     Guid Id,
-    string Name,
-    string Description
+    string NameEn,
+    string NameAr,
+    string DescriptionEn,
+    string DescriptionAr
 )
 : IRequest<Result>;
 
@@ -15,13 +17,10 @@ public class UpdateCategoryCommandValidator : AbstractValidator<UpdateCategoryCo
 {
     public UpdateCategoryCommandValidator()
     {
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .Length(3, 100);
-
-        RuleFor(x => x.Description)
-            .NotEmpty()
-            .Length(3, 500);
+        RuleFor(x => x.NameEn).NotEmpty().Length(3, 100);
+        RuleFor(x => x.NameAr).NotEmpty().Length(3, 100);
+        RuleFor(x => x.DescriptionEn).NotEmpty().Length(3, 500);
+        RuleFor(x => x.DescriptionAr).NotEmpty().Length(3, 500);
     }
 }
 

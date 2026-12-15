@@ -3,9 +3,11 @@ import { Link } from "react-router";
 import { forgetPassword } from "../../api/authApi";
 import { Field, FormError } from "../../components/Field";
 import AuthCard from "./AuthCard";
+import { useI18n } from "../../i18n";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
+  const { t } = useI18n();
   const [sent, setSent] = useState(false);
   const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -27,22 +29,22 @@ export default function ForgotPasswordPage() {
   if (sent) {
     return (
       <AuthCard
-        title="شوف الإيميل"
-        subtitle={`لو ${email} متسجّل عندنا، هيوصلك لينك تغيّر بيه كلمة السر.`}
-        footer={<Link to="/auth/login">ارجع لتسجيل الدخول</Link>}
+        title={t("auth.forgot.sentTitle")}
+        subtitle={t("auth.forgot.sentText", { email })}
+        footer={<Link to="/auth/login">{t("auth.backToLogin")}</Link>}
       />
     );
   }
 
   return (
     <AuthCard
-      title="نسيت كلمة السر؟"
-      subtitle="اكتب الإيميل بتاعك وهنبعتلك لينك تعمل بيه كلمة سر جديدة."
-      footer={<Link to="/auth/login">ارجع لتسجيل الدخول</Link>}
+      title={t("auth.forgot.title")}
+      subtitle={t("auth.forgot.subtitle")}
+      footer={<Link to="/auth/login">{t("auth.backToLogin")}</Link>}
     >
       <form className="form-stack" onSubmit={handleSubmit}>
         <Field
-          label="البريد الإلكتروني"
+          label={t("auth.email")}
           type="email"
           dir="ltr"
           autoComplete="email"
@@ -52,7 +54,7 @@ export default function ForgotPasswordPage() {
         />
         <FormError>{error}</FormError>
         <button type="submit" className="btn btn-primary btn-block" disabled={isSubmitting}>
-          {isSubmitting ? "بنبعت…" : "ابعت اللينك"}
+          {isSubmitting ? t("auth.forgot.sending") : t("auth.forgot.submit")}
         </button>
       </form>
     </AuthCard>

@@ -7,52 +7,60 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { formatNumber, formatPrice } from "../utils/format";
 import BeanMark from "./BeanMark";
 import Icon from "./Icon";
+import LanguageSwitch from "./LanguageSwitch";
+import { useI18n } from "../i18n";
 
 export default function Header() {
   const { user } = useAuth();
   const { itemCount, total } = useCart();
   const { data: categories } = useCategories();
+  const { t } = useI18n();
 
   return (
     <header className="site-header">
       <div className="header-main container">
-        <Link to="/" className="brand" aria-label="محمصة النيل — الرئيسية">
+        <Link to="/" className="brand" aria-label={t("brand.homeAria")}>
           <BeanMark className="brand-mark" />
-          <span className="brand-name">محمصة النيل</span>
+          <span className="brand-name">{t("brand.name")}</span>
         </Link>
 
         <SearchBox />
 
         <div className="header-actions">
+          <LanguageSwitch />
+
           <Link to={user ? "/account" : "/auth/login"} className="header-icon-link">
             <span className="icon-circle">
               <Icon name="user" />
             </span>
-            <span className="header-icon-label">{user ? `أهلاً ${user.firstName}` : "دخول / تسجيل"}</span>
+            <span className="header-icon-label">{user ? t("header.greeting", { name: user.firstName }) : t("header.loginRegister")}</span>
           </Link>
 
           {/* The pill = itemCount and total from GET api/v1/carts */}
-          <Link to="/cart" className="cart-pill" aria-label={`السلة، ${formatNumber(itemCount)} قطعة`}>
+          <Link to="/cart" className="cart-pill" aria-label={t("header.cartAria", { count: formatNumber(itemCount) })}>
             <span className="cart-pill-icon">
               <Icon name="cart" size={20} />
-              <span className="cart-count">{formatNumber(itemCount)}</span>
+              {/* key = count → the badge remounts and "pops" every time the cart changes */}
+              <span key={itemCount} className="cart-count">
+                {formatNumber(itemCount)}
+              </span>
             </span>
-            <span className="cart-pill-total">{formatPrice(total)}</span>
+            <span className="cart-pill-total num">{formatPrice(total)}</span>
           </Link>
         </div>
       </div>
 
-      <nav className="category-nav" aria-label="الأقسام">
+      <nav className="category-nav" aria-label={t("header.categoriesAria")}>
         <div className="container category-nav-inner">
           <NavLink to="/" end>
-            الرئيسية
+            {t("header.home")}
           </NavLink>
           {categories?.map((category) => (
             <NavLink key={category.id} to={`/category/${category.id}`}>
               {category.name}
             </NavLink>
           ))}
-          {user && <NavLink to="/orders">طلباتي</NavLink>}
+          {user && <NavLink to="/orders">{t("header.myOrders")}</NavLink>}
         </div>
       </nav>
     </header>
@@ -68,6 +76,7 @@ function SearchBox() {
   const [params] = useSearchParams();
   const [query, setQuery] = useState(params.get("q") ?? "");
   const debouncedQuery = useDebouncedValue(query.trim());
+  const { t } = useI18n();
 
   const onSearchPage = pathname === "/search";
   const currentQ = onSearchPage ? (params.get("q") ?? "") : "";
@@ -93,12 +102,12 @@ function SearchBox() {
     <form className="search-box" role="search" onSubmit={handleSubmit}>
       <input
         type="search"
-        placeholder="دوّر على نوع البن…"
-        aria-label="البحث عن المنتجات"
+        placeholder={t("header.searchPlaceholder")}
+        aria-label={t("header.searchAria")}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <button type="submit" aria-label="ابحث">
+      <button type="submit" aria-label={t("header.searchButton")}>
         <Icon name="search" size={18} />
       </button>
     </form>

@@ -3,8 +3,10 @@
 public record UpdateProductCommand(
     Guid CategoryId,
     Guid Id,
-    string Name,
-    string Description,
+    string NameEn,
+    string NameAr,
+    string DescriptionEn,
+    string DescriptionAr,
     int Stock,
     int ModelYear,
     decimal Price

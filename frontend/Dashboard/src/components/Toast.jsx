@@ -1,5 +1,5 @@
-// Small message at the bottom of the screen after an action: "اتحفظ ✓" or an error.
-// Any page calls:  const toast = useToast();  toast.success("اتحفظ");  toast.error(err.message);
+// Small message at the bottom of the screen after an action: "Saved ✓" or an error.
+// Any page calls:  const toast = useToast();  toast.success(t("…"));  toast.error(err.message);
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import Icon from "./Icon";
 

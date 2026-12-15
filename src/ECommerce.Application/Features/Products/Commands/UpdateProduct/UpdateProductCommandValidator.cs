@@ -4,14 +4,10 @@ public class UpdateProductCommandValidator : AbstractValidator<UpdateProductComm
 {
     public UpdateProductCommandValidator()
     {
-        RuleFor(c => c.Name)
-           .NotEmpty()
-           .Length(3, 255)
-           .WithMessage("Product name must be at least 3 characters.");
-
-        RuleFor(c => c.Description)
-            .NotEmpty()
-            .MaximumLength(300);
+        RuleFor(c => c.NameEn).NotEmpty().Length(3, 200);
+        RuleFor(c => c.NameAr).NotEmpty().Length(3, 200);
+        RuleFor(c => c.DescriptionEn).NotEmpty().MaximumLength(500);
+        RuleFor(c => c.DescriptionAr).NotEmpty().MaximumLength(500);
 
         RuleFor(c => c.Price)
             .GreaterThan(0);

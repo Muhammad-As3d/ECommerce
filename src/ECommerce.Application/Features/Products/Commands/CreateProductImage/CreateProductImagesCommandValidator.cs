@@ -4,7 +4,7 @@ namespace ECommerce.Application.Features.Products.Commands.CreateProductImage;
 
 public class CreateProductImagesCommandValidator : AbstractValidator<CreateProductImagesCommand>
 {
-    public CreateProductImagesCommandValidator()
+    public CreateProductImagesCommandValidator(IStringLocalizer localizer)
     {
 
         RuleFor(c => c.Images)
@@ -17,7 +17,8 @@ public class CreateProductImagesCommandValidator : AbstractValidator<CreateProdu
                     return FileSettings.AllowedImagesExtensions.Contains(extension);
                 });
             })
-            .WithMessage("File extension is not allowed, Allowed extension is (.jpg,.jpeg,.png)")
+            .WithErrorCode("Validation.InvalidImageExtension")
+            .WithMessage(_ => localizer["Validation.InvalidImageExtension", string.Join(", ", FileSettings.AllowedImagesExtensions)].Value)
             .When(x => x.Images is not null);
     }
 }

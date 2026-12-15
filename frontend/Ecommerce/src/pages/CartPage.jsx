@@ -5,16 +5,18 @@ import BeanMark from "../components/BeanMark";
 import Icon from "../components/Icon";
 import QuantityStepper from "../components/QuantityStepper";
 import { formatNumber, formatPrice } from "../utils/format";
+import { useI18n } from "../i18n";
 
 export default function CartPage() {
   const { isLoggedIn } = useAuth();
   const { cart, items, itemCount, changeQuantity, removeItem, clear, busyId } = useCart();
+  const { t } = useI18n();
 
   if (!isLoggedIn) {
     return (
-      <EmptyState title="سجّل دخول عشان تشوف سلتك" text="السلة متسجلة على حسابك، فبتلاقيها من أي جهاز.">
+      <EmptyState title={t("cart.loginTitle")} text={t("cart.loginText")}>
         <Link to="/auth/login?returnTo=/cart" className="btn btn-primary">
-          تسجيل الدخول
+          {t("common.login")}
         </Link>
       </EmptyState>
     );
@@ -22,9 +24,9 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <EmptyState title="سلة مشترياتك فاضية" text="اختار البن اللي يعجبك من المتجر وهتلاقيه هنا.">
+      <EmptyState title={t("cart.emptyTitle")} text={t("cart.emptyText")}>
         <Link to="/" className="btn btn-primary">
-          ارجع للمتجر
+          {t("common.backToShop")}
         </Link>
       </EmptyState>
     );
@@ -35,12 +37,12 @@ export default function CartPage() {
   return (
     <div className="container page">
       <header className="page-head">
-        <h1>سلة المشتريات</h1>
-        <p>{formatNumber(itemCount)} قطعة في السلة</p>
+        <h1>{t("cart.title")}</h1>
+        <p>{t("cart.count", { count: formatNumber(itemCount) })}</p>
       </header>
 
       <div className="two-col">
-        <section className="panel" aria-label="المنتجات في السلة">
+        <section className="panel" aria-label={t("cart.itemsAria")}>
           <ul className="cart-list">
             {items.map((item) => {
               const isBusy = busyId === item.id;
@@ -51,14 +53,14 @@ export default function CartPage() {
                   </div>
                   <div className="cart-info">
                     <p className="cart-name">{item.productName}</p>
-                    <p className="muted">{formatPrice(item.unitPrice)} للقطعة</p>
-                    {!item.isInStock && <p className="warn-text">الكمية دي مش متوفرة، قلّلها.</p>}
+                    <p className="muted">{t("cart.perPiece", { price: formatPrice(item.unitPrice) })}</p>
+                    {!item.isInStock && <p className="warn-text">{t("cart.notInStock")}</p>}
                   </div>
                   <QuantityStepper
                     value={item.quantity}
                     onChange={(q) => changeQuantity(item, q)}
                     disabled={isBusy}
-                    label={`كمية ${item.productName}`}
+                    label={t("product.quantityOf", { name: item.productName })}
                   />
                   <p className="cart-line-total">{formatPrice(item.subtotal)}</p>
                   <button
@@ -66,7 +68,7 @@ export default function CartPage() {
                     className="icon-btn"
                     onClick={() => removeItem(item)}
                     disabled={isBusy}
-                    aria-label={`شيل ${item.productName}`}
+                    aria-label={t("cart.remove", { name: item.productName })}
                   >
                     <Icon name="trash" size={20} />
                   </button>
@@ -76,38 +78,38 @@ export default function CartPage() {
           </ul>
           <div className="panel-foot">
             <button type="button" className="btn btn-ghost" onClick={clear} disabled={busyId === "clear"}>
-              فضّي السلة
+              {t("cart.clear")}
             </button>
           </div>
         </section>
 
-        <aside className="panel summary" aria-label="ملخص السلة">
-          <h2>ملخص الطلب</h2>
+        <aside className="panel summary" aria-label={t("cart.summaryAria")}>
+          <h2>{t("cart.summaryTitle")}</h2>
           <dl className="totals">
             <div>
-              <dt>المجموع</dt>
+              <dt>{t("totals.subtotal")}</dt>
               <dd>{formatPrice(cart.subtotal)}</dd>
             </div>
             {cart.discount > 0 && (
               <div>
-                <dt>الخصم</dt>
+                <dt>{t("totals.discount")}</dt>
                 <dd>− {formatPrice(cart.discount)}</dd>
               </div>
             )}
             <div className="muted">
-              <dt>الشحن</dt>
-              <dd>بيتحسب في الخطوة الجاية</dd>
+              <dt>{t("totals.shipping")}</dt>
+              <dd>{t("totals.shippingNextStep")}</dd>
             </div>
             <div className="totals-grand">
-              <dt>الإجمالي</dt>
+              <dt>{t("totals.total")}</dt>
               <dd>{formatPrice(cart.total)}</dd>
             </div>
           </dl>
           {hasStockProblem ? (
-            <p className="warn-text">فيه منتج كميته مش متوفرة. عدّلها الأول.</p>
+            <p className="warn-text">{t("cart.stockProblem")}</p>
           ) : (
             <Link to="/checkout" className="btn btn-primary btn-block">
-              كمّل الطلب
+              {t("cart.checkout")}
             </Link>
           )}
         </aside>

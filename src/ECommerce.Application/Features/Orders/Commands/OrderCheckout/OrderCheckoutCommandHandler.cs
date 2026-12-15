@@ -71,7 +71,7 @@ internal sealed class OrderCheckoutCommandHandler(IUnitOfWork unitOfWork, ICurre
         foreach (var item in cartItems)
         {
             var product = productsById[item.ProductId];
-            order.AddItem(product.Id, product.Name, product.Sku, product.Price, item.Quantity);
+            order.AddItem(product.Id, product.NameEn, product.NameAr, product.Sku, product.Price, item.Quantity);
         }
 
         // Card payments are created later via POST /payments (Paymob intention).

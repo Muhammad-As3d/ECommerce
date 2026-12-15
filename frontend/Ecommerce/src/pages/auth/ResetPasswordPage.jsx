@@ -4,12 +4,14 @@ import { resetPassword } from "../../api/authApi";
 import { Field, FormError, PasswordRules } from "../../components/Field";
 import { isStrongPassword } from "../../utils/password";
 import AuthCard from "./AuthCard";
+import { useI18n } from "../../i18n";
 
 // Opened from the email link: /auth/reset-password?email=...&code=...
 export default function ResetPasswordPage() {
   const [params] = useSearchParams();
   const email = params.get("email") ?? "";
   const code = params.get("code") ?? "";
+  const { t } = useI18n();
 
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -20,18 +22,18 @@ export default function ResetPasswordPage() {
   if (!email || !code) {
     return (
       <AuthCard
-        title="اللينك ناقص"
-        subtitle="افتح اللينك من الإيميل تاني، أو اطلب لينك جديد."
-        footer={<Link to="/auth/forgot-password">اطلب لينك جديد</Link>}
+        title={t("auth.reset.missingTitle")}
+        subtitle={t("auth.reset.missingText")}
+        footer={<Link to="/auth/forgot-password">{t("auth.reset.requestNew")}</Link>}
       />
     );
   }
 
   if (done) {
     return (
-      <AuthCard title="كلمة السر اتغيّرت" subtitle="سجّل دخول بكلمة السر الجديدة.">
+      <AuthCard title={t("auth.reset.doneTitle")} subtitle={t("auth.reset.doneText")}>
         <Link to={`/auth/login?email=${encodeURIComponent(email)}`} className="btn btn-primary btn-block">
-          تسجيل الدخول
+          {t("common.login")}
         </Link>
       </AuthCard>
     );
@@ -40,8 +42,8 @@ export default function ResetPasswordPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError(null);
-    if (!isStrongPassword(password)) return setError("كلمة السر لسه ناقصها شروط.");
-    if (password !== confirm) return setError("كلمتين السر مش زي بعض.");
+    if (!isStrongPassword(password)) return setError(t("errors.passwordWeak"));
+    if (password !== confirm) return setError(t("errors.passwordMismatch"));
 
     setIsSubmitting(true);
     try {
@@ -55,10 +57,10 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <AuthCard title="كلمة سر جديدة" subtitle={email}>
+    <AuthCard title={t("auth.reset.title")} subtitle={email}>
       <form className="form-stack" onSubmit={handleSubmit}>
         <Field
-          label="كلمة السر الجديدة"
+          label={t("auth.newPassword")}
           type="password"
           dir="ltr"
           autoComplete="new-password"
@@ -68,7 +70,7 @@ export default function ResetPasswordPage() {
         />
         <PasswordRules password={password} />
         <Field
-          label="أكّد كلمة السر"
+          label={t("auth.confirmPassword")}
           type="password"
           dir="ltr"
           autoComplete="new-password"
@@ -78,7 +80,7 @@ export default function ResetPasswordPage() {
         />
         <FormError>{error}</FormError>
         <button type="submit" className="btn btn-primary btn-block" disabled={isSubmitting}>
-          {isSubmitting ? "بنحفظ…" : "احفظ كلمة السر"}
+          {isSubmitting ? t("common.saving") : t("auth.reset.submit")}
         </button>
       </form>
     </AuthCard>

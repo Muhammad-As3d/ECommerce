@@ -3,16 +3,22 @@ import { apiFetch, toQuery } from "./client";
 // ---------- Categories — api/v1/Categories ----------
 
 // GET → PaginatedList<CategoryResponse> { items: [{ id, name, description }] }
+// name / description come already translated by the backend (Accept-Language: ar | en).
 // ⚠ disabled categories are included too, and the response has no "isDeleted" flag.
 export async function getAllCategories() {
   const page = await apiFetch(`/api/v1/categories${toQuery({ pageNumber: 1, pageSize: 100, sortColumn: "name" })}`);
   return page.items;
 }
 
-// POST { name, description } → 201 + new id      (Admin role)
+// GET → CategoryAdminResponse { id, nameEn, nameAr, descriptionEn, descriptionAr }   (Admin role)
+// Both languages, for the edit form (the normal GET only returns the current language).
+export const getCategoryForEdit = (id) => apiFetch(`/api/v1/categories/${id}/edit`);
+
+// POST { nameEn, nameAr, descriptionEn, descriptionAr } → 201 + new id      (Admin role)
+// ASP.NET binds JSON case-insensitively, so camelCase here = NameEn in CategoryRequest.
 export const createCategory = (body) => apiFetch("/api/v1/categories", { method: "POST", body });
 
-// PUT { name, description } → 204                 (Admin role)
+// PUT { nameEn, nameAr, descriptionEn, descriptionAr } → 204                 (Admin role)
 export const updateCategory = (id, body) => apiFetch(`/api/v1/categories/${id}`, { method: "PUT", body });
 
 // PUT → 204. Flips IsDeleted. Fails with 400 "Category.CategoryHasProducts" if it still has products.
@@ -24,7 +30,7 @@ export const getCategoryProducts = (id) => apiFetch(`/api/v1/categories/${id}/pr
 // ---------- Products — api/v1/Products ----------
 
 // GET ?categoryId&searchValue&pageNumber&pageSize → PaginatedList<ProductResponse>
-// ProductResponse: { id, name, description, stock, modelYear, price, imageURLs }
+// ProductResponse: { id, name, description, stock, modelYear, price, imageURLs }   (name/description translated)
 // ⚠ only ACTIVE products (the spec filters !IsDeleted).
 export const getProducts = (filters) => apiFetch(`/api/v1/products${toQuery(filters)}`);
 
@@ -61,13 +67,21 @@ export async function getCatalog() {
   return { categories, products: perCategory.flat() };
 }
 
+// GET → ProductAdminResponse   (Admin role)
+// { id, categoryId, nameEn, nameAr, descriptionEn, descriptionAr, stock, modelYear, price, isDeleted, imageURLs }
+// Both languages + isDeleted (= disabled), for the edit form. Disabled products are returned too.
+export const getProductForEdit = (id) => apiFetch(`/api/v1/products/${id}/edit`);
+
 // POST multipart/form-data → 201 + new id   (permission "product:add")
-// Fields: CategoryId, Name, Description, Stock, ModelYear, Price, Images (repeat once per file, at least 1)
-export function createProduct({ categoryId, name, description, stock, modelYear, price, images }) {
+// Fields (= ProductRequest): CategoryId, NameEn, NameAr, DescriptionEn, DescriptionAr, Stock, ModelYear, Price,
+//         Images (repeat once per file, at least 1)
+export function createProduct({ categoryId, nameEn, nameAr, descriptionEn, descriptionAr, stock, modelYear, price, images }) {
   const form = new FormData();
   form.append("CategoryId", categoryId);
-  form.append("Name", name);
-  form.append("Description", description);
+  form.append("NameEn", nameEn);
+  form.append("NameAr", nameAr);
+  form.append("DescriptionEn", descriptionEn);
+  form.append("DescriptionAr", descriptionAr);
   form.append("Stock", stock);
   if (modelYear) form.append("ModelYear", modelYear);
   form.append("Price", price);
@@ -75,7 +89,8 @@ export function createProduct({ categoryId, name, description, stock, modelYear,
   return apiFetch("/api/v1/products", { method: "POST", body: form });
 }
 
-// PUT JSON → 204   (Admin role)
+// PUT JSON (= ProductUpdateRequest) { categoryId, nameEn, nameAr, descriptionEn, descriptionAr, stock, modelYear, price } → 204   (Admin role)
+// ⚠ ModelYear is a non-nullable int in the request record: send a number or leave the key out (→ 0), never null.
 // ⚠ categoryId must be the product's CURRENT category (the handler looks it up by id + categoryId),
 //   so the category can't be changed from here.
 export const updateProduct = (id, body) => apiFetch(`/api/v1/products/${id}`, { method: "PUT", body });

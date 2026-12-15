@@ -3,18 +3,13 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ADMIN_ROLE, ENFORCED_PERMISSIONS, groupPermissions, permissionLabel } from "../auth/access";
 import { createRole, getAllPermissions, getRole, updateRole } from "../api/usersApi";
+import { fieldError } from "../api/client";
 import { useApi } from "../hooks/useApi";
+import { useI18n } from "../i18n";
 import { formatNumber } from "../utils/format";
 import Icon from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { Badge, ErrorMessage, Field, FormError, Loading, PageHeader } from "../components/ui";
-
-const ROLE_ERRORS = {
-  "Role.DuplicatedRole": "فيه دور بنفس الاسم ده.",
-  "Role.InvalidPermissions": "فيه صلاحية مش معروفة للسيرفر.",
-  "Role.AdminRoleCannotBeModified": "دور الأدمن مينفعش يتعدل.",
-  "Role.DefaultRoleCannotBeModified": "الدور الافتراضي (Customer) مينفعش يتعدل.",
-};
 
 export default function RoleFormPage() {
   const { roleId } = useParams();
@@ -27,6 +22,7 @@ export default function RoleFormPage() {
 }
 
 function RoleForm({ role, allPermissions }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const toast = useToast();
   const isNew = !role;
@@ -48,7 +44,7 @@ function RoleForm({ role, allPermissions }) {
     });
   }
 
-  // "اختار الكل" for one group: if all are on → turn them off, otherwise turn them all on
+  // "Select all" for one group: if all are on → turn them off, otherwise turn them all on
   function toggleGroup(items) {
     setSelected((current) => {
       const next = new Set(current);
@@ -60,7 +56,7 @@ function RoleForm({ role, allPermissions }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (selected.size === 0) return setError({ message: "اختار صلاحية واحدة على الأقل." });
+    if (selected.size === 0) return setError({ message: t("roleForm.needPermission") });
     setBusy(true);
     setError(null);
     // keep the server's order so the diff on the backend is clean
@@ -68,10 +64,10 @@ function RoleForm({ role, allPermissions }) {
     try {
       if (isNew) await createRole(body);
       else await updateRole(role.id, body);
-      toast.success(isNew ? `دور "${body.name}" اتعمل ✓` : "الصلاحيات اتحفظت ✓");
+      toast.success(isNew ? t("roleForm.created", { name: body.name }) : t("roleForm.saved"));
       navigate("/roles");
     } catch (err) {
-      setError(err.fieldErrors ? err : { message: ROLE_ERRORS[err.code] ?? err.message });
+      setError(err); // Role.DuplicatedRole etc. → translated by the API
       setBusy(false);
     }
   }
@@ -80,16 +76,16 @@ function RoleForm({ role, allPermissions }) {
     <form onSubmit={handleSubmit}>
       <Link to="/roles" className="back-link">
         <Icon name="chevron" size={18} />
-        الأدوار
+        {t("roleForm.back")}
       </Link>
       <PageHeader
-        title={isNew ? "دور جديد" : role.name}
-        subtitle={readOnly ? "دور الأدمن معاه كل الصلاحيات تلقائيًا ومينفعش يتعدل." : `${formatNumber(selected.size)} صلاحية متختارة`}
+        title={isNew ? t("roleForm.newTitle") : role.name}
+        subtitle={readOnly ? t("roleForm.adminSubtitle") : t("roleForm.selectedCount", { count: formatNumber(selected.size) })}
       >
         {!readOnly && (
           <button type="submit" className="btn btn-primary" disabled={busy}>
             <Icon name="check" size={18} />
-            {busy ? "بنحفظ…" : isNew ? "إنشاء الدور" : "حفظ"}
+            {busy ? t("common.saving") : isNew ? t("roleForm.create") : t("common.save")}
           </button>
         )}
       </PageHeader>
@@ -99,23 +95,22 @@ function RoleForm({ role, allPermissions }) {
 
         <section className="card" style={{ maxWidth: 480 }}>
           <Field
-            label="اسم الدور"
+            label={t("roleForm.name")}
             required
             minLength={3}
             maxLength={50}
             disabled={readOnly}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="مثلًا: مسؤول المخزن"
-            hint="بالإنجليزي أفضل، لأنه بيتكتب جوه التوكن."
-            error={error?.fieldErrors?.Name?.join(" ")}
+            placeholder={t("roleForm.namePlaceholder")}
+            hint={t("roleForm.nameHint")}
+            error={fieldError(error, "Name")}
           />
         </section>
 
         <p className="callout">
           <Icon name="alert" size={18} />
-          الصلاحيات اللي عليها علامة "شغّالة" بس هي اللي الباك إند بيتحقق منها دلوقتي (المستخدمين + إضافة منتج وصوره). باقي شاشات
-          الأدمن لسه محتاجة دور Admin نفسه.
+          {t("roleForm.callout")}
         </p>
 
         <div className="perm-groups">
@@ -130,7 +125,7 @@ function RoleForm({ role, allPermissions }) {
                   </strong>
                   {!readOnly && (
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => toggleGroup(group.items)}>
-                      {allOn ? "شيل الكل" : "اختار الكل"}
+                      {allOn ? t("roleForm.clearAll") : t("roleForm.selectAll")}
                     </button>
                   )}
                 </header>
@@ -140,7 +135,7 @@ function RoleForm({ role, allPermissions }) {
                       <label>
                         <input type="checkbox" disabled={readOnly} checked={readOnly || selected.has(permission)} onChange={() => toggle(permission)} />
                         <span>{permissionLabel(permission)}</span>
-                        {ENFORCED_PERMISSIONS.has(permission) && <Badge tone="good">شغّالة</Badge>}
+                        {ENFORCED_PERMISSIONS.has(permission) && <Badge tone="good">{t("roleForm.enforced")}</Badge>}
                       </label>
                     </li>
                   ))}

@@ -6,12 +6,11 @@ namespace ECommerce.Application.Features.Products.Commands.DeleteProductImages;
 public class DeleteProductImagesCommandHandler(IUnitOfWork unitOfWork, IFileService fileService, IDistributedCache distributedCache)
     : IRequestHandler<DeleteProductImagesCommand, Result>
 {
-    private const string CacheKeyPrefix = "product";
 
     public async Task<Result> Handle(DeleteProductImagesCommand request, CancellationToken cancellationToken)
     {
-        var cacheKey = $"{CacheKeyPrefix}:{request.ProductId}";
-        await distributedCache.RemoveAsync(cacheKey, cancellationToken);
+        foreach (var cacheKey in ProductCacheKeys.AllLanguages(request.ProductId))
+            await distributedCache.RemoveAsync(cacheKey, cancellationToken);
 
         var repo = unitOfWork.Repository<ProductImage>();
 

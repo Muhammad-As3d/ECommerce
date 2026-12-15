@@ -23,10 +23,18 @@ public class ProductsController(ISender sender) : ApiBaseController
         return HandleResult(result);
     }
 
-    //[Authorize(Roles = DefaultRoles.Admin.Name)]
-    [HttpPost("")]
+    [Authorize(Roles = DefaultRoles.Admin.Name)]
+    [HttpGet("{id:Guid}/edit")]
+    public async Task<IActionResult> GetForEdit([FromRoute] Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetProductForEditQuery(id), cancellationToken);
+
+        return HandleResult(result);
+    }
+
+    [HttpPost("")] 
     [HasPermission(Permissions.AddProduct)]
-    public async Task<IActionResult> Create([FromForm] ProductRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create([FromForm] ProductRequest request, CancellationToken cancellationToken) 
     {
         var result = await sender.Send(request.Adapt<CreateProductCommand>(), cancellationToken);
 

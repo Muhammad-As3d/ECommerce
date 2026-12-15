@@ -20,6 +20,15 @@ builder.Host.UseSerilog((context, configuration) =>
 
 var app = builder.Build();
 
+var localizer = app.Services.GetRequiredService<IStringLocalizer>();
+
+ValidatorOptions.Global.DisplayNameResolver = (type, member, expression) =>
+{
+    if (member is null) return null;
+    var field = localizer[$"Fields.{member.Name}"];
+    return field.ResourceNotFound ? null : field.Value;
+};
+
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();

@@ -9,6 +9,7 @@ import { getAllCategories, getProducts } from "../api/catalogApi";
 import { countOrders, getOrders } from "../api/ordersApi";
 import { getUsers } from "../api/usersApi";
 import { useApi } from "../hooks/useApi";
+import { useI18n } from "../i18n";
 import { formatDateTime, formatNumber, formatPrice } from "../utils/format";
 import { statusShort, statusTone } from "../utils/orderStatus";
 import Icon from "../components/Icon";
@@ -17,6 +18,7 @@ import { Badge, EmptyState, ErrorMessage, Loading } from "../components/ui";
 
 export default function OverviewPage() {
   const { user, can } = useAuth();
+  const { t } = useI18n();
   const [openOrder, setOpenOrder] = useState(null);
   const [version, setVersion] = useState(0);
 
@@ -43,41 +45,41 @@ export default function OverviewPage() {
     <>
       <section className="welcome">
         <div>
-          <h1>صباح الفل يا {user.firstName} ☕</h1>
+          <h1>{t("overview.greeting", { name: user.firstName })}</h1>
           <p>
             {s?.confirmed > 0
-              ? `عندك ${formatNumber(s.confirmed)} طلب جديد مستني تجهيز.`
-              : "مفيش طلبات جديدة مستنياك دلوقتي."}
+              ? t("overview.newOrders", { count: formatNumber(s.confirmed) })
+              : t("overview.noNewOrders")}
           </p>
         </div>
         <Link to="/orders?status=Confirmed" className="btn btn-light">
           <Icon name="orders" size={18} />
-          افتح الطلبات الجديدة
+          {t("overview.openNew")}
         </Link>
       </section>
 
       {stats.error && <ErrorMessage error={stats.error} onRetry={stats.reload} />}
 
       <div className="stats">
-        <Stat to="/orders?status=Confirmed" icon="bell" warn={s?.confirmed > 0} value={s?.confirmed} label="طلبات جديدة" />
-        <Stat to="/orders?status=Processing" icon="clock" value={s?.processing} label="بيتجهز" />
-        <Stat to="/orders?status=Shipped" icon="truck" value={s?.shipped} label="في الطريق" />
-        <Stat to="/products" icon="box" value={s?.products} label="منتج متاح" />
-        <Stat to="/categories" icon="tag" value={s?.categories} label="قسم" />
-        {s?.users !== null && <Stat to="/users" icon="users" value={s?.users} label="مستخدم" />}
+        <Stat to="/orders?status=Confirmed" icon="bell" warn={s?.confirmed > 0} value={s?.confirmed} label={t("overview.statNew")} />
+        <Stat to="/orders?status=Processing" icon="clock" value={s?.processing} label={t("overview.statProcessing")} />
+        <Stat to="/orders?status=Shipped" icon="truck" value={s?.shipped} label={t("overview.statShipped")} />
+        <Stat to="/products" icon="box" value={s?.products} label={t("overview.statProducts")} />
+        <Stat to="/categories" icon="tag" value={s?.categories} label={t("overview.statCategories")} />
+        {s?.users !== null && <Stat to="/users" icon="users" value={s?.users} label={t("overview.statUsers")} />}
       </div>
 
       <section className="card">
         <div className="card-title">
-          <h2>آخر الطلبات</h2>
+          <h2>{t("overview.latest")}</h2>
           <Link to="/orders" className="btn btn-ghost btn-sm">
-            كل الطلبات
+            {t("overview.allOrders")}
           </Link>
         </div>
 
         {latest.isLoading && <Loading />}
         {latest.error && <ErrorMessage error={latest.error} onRetry={latest.reload} />}
-        {latest.data?.length === 0 && <EmptyState icon="orders" title="لسه مفيش طلبات" />}
+        {latest.data?.length === 0 && <EmptyState icon="orders" title={t("overview.noOrders")} />}
         {latest.data?.length > 0 && (
           <div style={{ overflowX: "auto" }}>
             <table className="table">

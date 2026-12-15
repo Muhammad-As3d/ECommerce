@@ -2,20 +2,13 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import "./index.css";
-import App from "./App.jsx";
-import AuthProvider from "./auth/AuthProvider";
-import CartProvider from "./cart/CartProvider";
+import Root from "./Root";
 
-// BrowserRouter is outermost so the providers can navigate (e.g. send you to login on 401).
-// CartProvider is inside AuthProvider because the cart belongs to the logged-in user.
+// BrowserRouter is outermost so the providers inside Root can navigate (e.g. send you to login on 401).
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <CartProvider>
-          <App />
-        </CartProvider>
-      </AuthProvider>
+      <Root />
     </BrowserRouter>
   </StrictMode>,
 );

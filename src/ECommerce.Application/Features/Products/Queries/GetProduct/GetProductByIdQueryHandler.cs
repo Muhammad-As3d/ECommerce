@@ -5,10 +5,9 @@ namespace ECommerce.Application.Features.Products.Queries.GetProduct;
 public class GetProductByIdQueryHandler(IUnitOfWork unitOfWork, ICacheService cacheService)
     : IRequestHandler<GetProductByIdQuery, Result<ProductResponse>>
 {
-    private const string CacheKeyPrefix = "product";
     public async Task<Result<ProductResponse>> Handle(GetProductByIdQuery request, CancellationToken cancellationToken)
     {
-        var cacheKey = $"{CacheKeyPrefix}:{request.Id}";
+        var cacheKey = ProductCacheKeys.Get(request.Id);
 
         var cachedProduct = await cacheService.GetAsync<ProductResponse>(cacheKey, cancellationToken);
 

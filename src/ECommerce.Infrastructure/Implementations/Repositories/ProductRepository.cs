@@ -31,7 +31,8 @@ internal class ProductRepository(ApplicationDbContext context, IMapper mapper)
          await _context.Products.Where(p => ids.Contains(p.Id))
         .Select(s => new ProductCheckoutInfo(
             s.Id,
-            s.Name,
+            s.NameEn,
+            s.NameAr,
             s.Sku,
             s.Price,
             s.Stock,

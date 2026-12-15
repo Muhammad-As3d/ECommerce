@@ -4,16 +4,12 @@ namespace ECommerce.Application.Features.Products.Commands.CreateProduct;
 
 public class CreateProductCommandValidator : AbstractValidator<CreateProductCommand>
 {
-    public CreateProductCommandValidator()
+    public CreateProductCommandValidator(IStringLocalizer localizer)
     {
-        RuleFor(c => c.Name)
-            .NotEmpty()
-            .Length(3, 255)
-            .WithMessage("Product name must be at least 3 characters.");
-
-        RuleFor(c => c.Description)
-            .NotEmpty()
-            .MaximumLength(300);
+        RuleFor(c => c.NameEn).NotEmpty().Length(3, 200);
+        RuleFor(c => c.NameAr).NotEmpty().Length(3, 200);
+        RuleFor(c => c.DescriptionEn).NotEmpty().MaximumLength(500);
+        RuleFor(c => c.DescriptionAr).NotEmpty().MaximumLength(500);
 
         RuleFor(c => c.Price)
             .GreaterThan(0);
@@ -31,7 +27,8 @@ public class CreateProductCommandValidator : AbstractValidator<CreateProductComm
                    return FileSettings.AllowedImagesExtensions.Contains(extension);
                });
            })
-           .WithMessage("File extension is not allowed, Allowed extension is (.jpg,.jpeg,.png)")
+            .WithErrorCode("Validation.InvalidImageExtension")
+            .WithMessage(_ => localizer["Validation.InvalidImageExtension", string.Join(", ", FileSettings.AllowedImagesExtensions)].Value)
            .When(x => x.Images is not null);
     }
 }

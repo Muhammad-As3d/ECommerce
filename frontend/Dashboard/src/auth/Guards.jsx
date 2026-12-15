@@ -2,6 +2,7 @@ import { Navigate, useLocation } from "react-router";
 import { useAuth } from "./AuthContext";
 import { homePathFor } from "./access";
 import { EmptyState } from "../components/ui";
+import { useI18n } from "../i18n";
 
 // Not logged in → login page (and come back here after login)
 export function RequireLogin({ children }) {
@@ -14,6 +15,7 @@ export function RequireLogin({ children }) {
 // Logged in but this screen needs a role / permission the account doesn't have
 export function RequireAccess({ rule, children }) {
   const { canSee, session } = useAuth();
+  const { t } = useI18n();
   if (canSee(rule)) return children;
 
   // the home screen is Admin-only: send staff with fewer rights to the first screen they can use
@@ -21,6 +23,6 @@ export function RequireAccess({ rule, children }) {
   if (rule.to === "/" && home !== "/") return <Navigate to={home} replace />;
 
   return (
-    <EmptyState icon="lock" title="مش معاك صلاحية للصفحة دي" text="لو محتاجها، اطلب من الأدمن يضيفلك الصلاحية في دورك." />
+    <EmptyState icon="lock" title={t("app.noAccessTitle")} text={t("app.noAccessText")} />
   );
 }

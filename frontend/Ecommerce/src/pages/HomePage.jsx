@@ -6,27 +6,27 @@ import ProductGrid from "../components/ProductGrid";
 import Icon from "../components/Icon";
 import BeanMark from "../components/BeanMark";
 import { ErrorMessage, Loading } from "../components/StateMessage";
+import { formatPrice } from "../utils/format";
+import { useI18n } from "../i18n";
 
 // Every point here is something the backend really does (payment methods, shipping fee, status history).
-const PERKS = [
-  { icon: "cash", title: "ادفع عند الاستلام", text: "استلم البن وادفع للمندوب." },
-  { icon: "card", title: "أو ادفع بالكارت", text: "دفع آمن عن طريق Paymob." },
-  { icon: "truck", title: "شحن لكل المحافظات", text: "مصاريف الشحن ثابتة ٥٠ ج.م." },
-  { icon: "route", title: "تابع طلبك", text: "تشوف طلبك وصل لفين خطوة بخطوة." },
-];
+// The icon name is also the key of its texts: home.perks.<icon>.title / .text
+const PERKS = ["cash", "card", "truck", "route"];
+const SHIPPING_FEE = 50; // ShippingFee in OrderCheckoutCommandHandler
 
 export default function HomePage() {
   const { data: categories, error, isLoading, reload } = useCategories();
+  const { t } = useI18n();
 
   return (
     <div className="container">
       <section className="hero">
         <div className="hero-text">
-          <h1>بن مصري على مزاجك</h1>
-          <p>اختار البن اللي بتحبه من أقسامنا، واطلبه يوصلك لحد البيت.</p>
+          <h1>{t("home.heroTitle")}</h1>
+          <p>{t("home.heroText")}</p>
           <div className="hero-actions">
             <a href="#shop" className="btn btn-light">
-              تسوق دلوقتي
+              {t("home.shopNow")}
             </a>
             {categories?.slice(0, 2).map((category) => (
               <Link key={category.id} to={`/category/${category.id}`} className="btn btn-ghost-light">
@@ -37,24 +37,32 @@ export default function HomePage() {
         </div>
         {/* Decorative art card — swap the bean for a real photo later */}
         <div className="hero-art" aria-hidden="true">
+          <span className="hero-ring" />
+          <span className="hero-steam">
+            <i />
+            <i />
+            <i />
+          </span>
           <BeanMark className="hero-bean" />
+          <BeanMark className="hero-bean-sm hero-bean-a" />
+          <BeanMark className="hero-bean-sm hero-bean-b" />
         </div>
       </section>
 
-      <section className="perks" aria-label="ليه تطلب مننا">
-        {PERKS.map((perk) => (
-          <div key={perk.title} className="perk">
+      <section className="perks" aria-label={t("home.perksAria")}>
+        {PERKS.map((perk, index) => (
+          <div key={perk} className="perk" style={{ "--i": index }}>
             <span className="perk-icon">
-              <Icon name={perk.icon} size={26} />
+              <Icon name={perk} size={26} />
             </span>
-            <h2>{perk.title}</h2>
-            <p>{perk.text}</p>
+            <h2>{t(`home.perks.${perk}.title`)}</h2>
+            <p>{t(`home.perks.${perk}.text`, { fee: formatPrice(SHIPPING_FEE) })}</p>
           </div>
         ))}
       </section>
 
       <div id="shop">
-        {isLoading && <Loading text="بنجهّز الأقسام…" />}
+        {isLoading && <Loading text={t("home.loadingCategories")} />}
         {error && <ErrorMessage error={error} onRetry={reload} />}
         {categories?.map((category) => (
           <CategorySection key={category.id} category={category} />
@@ -67,6 +75,7 @@ export default function HomePage() {
 // One block per category: first 4 products + "show all"
 function CategorySection({ category }) {
   const { data, error, isLoading } = useApi(() => getProducts({ categoryId: category.id, pageSize: 4 }), [category.id]);
+  const { t } = useI18n();
 
   if (!isLoading && !error && data.items.length === 0) return null;
 
@@ -76,7 +85,7 @@ function CategorySection({ category }) {
         <h2 id={`shelf-${category.id}`}>{category.name}</h2>
         {data?.hasNextPage && (
           <Link to={`/category/${category.id}`} className="shelf-more">
-            عرض الكل
+            {t("home.showAll")}
           </Link>
         )}
       </header>

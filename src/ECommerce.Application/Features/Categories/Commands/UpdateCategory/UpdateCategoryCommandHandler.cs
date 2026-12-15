@@ -14,9 +14,15 @@ public class UpdateCategoryCommandHandler(IUnitOfWork unitOfWork) : IRequestHand
         if (!exists)
             return CategoryErrors.NotFound(request.Id);
 
+        var isNameUsedByAnother = await repo.AnyAsync(
+            x => x.Id != request.Id && (x.NameEn == request.NameEn || x.NameAr == request.NameAr), cancellationToken);
+
+        if (isNameUsedByAnother)
+            return CategoryErrors.DuplicatedName;
+
         var category = Category.CreateStub(request.Id);
 
-        var changedProperties = category.Update(request.Name, request.Description);
+        var changedProperties = category.Update(request.NameEn, request.NameAr, request.DescriptionEn, request.DescriptionAr);
 
         repo.PartialUpdate(category, changedProperties);
 

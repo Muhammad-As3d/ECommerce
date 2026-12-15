@@ -1,24 +1,27 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { register } from "../../api/authApi";
+import { fieldError } from "../../api/client";
 import { Field, FormError, PasswordRules } from "../../components/Field";
 import { isStrongPassword } from "../../utils/password";
 import AuthCard from "./AuthCard";
 import ResendConfirmation from "./ResendConfirmation";
+import { useI18n } from "../../i18n";
 
 export default function RegisterPage() {
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "", confirm: "" });
   const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState(null);
+  const { t } = useI18n();
 
   const set = (key) => (event) => setForm((f) => ({ ...f, [key]: event.target.value }));
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError(null);
-    if (!isStrongPassword(form.password)) return setError("كلمة السر لسه ناقصها شروط.");
-    if (form.password !== form.confirm) return setError("كلمتين السر مش زي بعض.");
+    if (!isStrongPassword(form.password)) return setError({ message: t("errors.passwordWeak") });
+    if (form.password !== form.confirm) return setError({ message: t("errors.passwordMismatch") });
 
     setIsSubmitting(true);
     try {
@@ -26,7 +29,9 @@ export default function RegisterPage() {
       await register({ firstName: form.firstName.trim(), lastName: form.lastName.trim(), email, password: form.password });
       setRegisteredEmail(email);
     } catch (err) {
-      setError(err.message);
+      // 400 validation → err.fieldErrors (shown under each input); anything else
+      // (e.g. "User.DuplicatedEmail") → err.message, already translated by the API
+      setError(err);
     } finally {
       setIsSubmitting(false);
     }
@@ -36,9 +41,9 @@ export default function RegisterPage() {
   if (registeredEmail) {
     return (
       <AuthCard
-        title="فاضل خطوة واحدة"
-        subtitle={`بعتنالك إيميل على ${registeredEmail}. افتح اللينك اللي فيه عشان تفعّل حسابك، وبعدها سجّل دخول.`}
-        footer={<Link to={`/auth/login?email=${encodeURIComponent(registeredEmail)}`}>روح لتسجيل الدخول</Link>}
+        title={t("auth.register.oneStepTitle")}
+        subtitle={t("auth.register.oneStepText", { email: registeredEmail })}
+        footer={<Link to={`/auth/login?email=${encodeURIComponent(registeredEmail)}`}>{t("auth.register.goToLogin")}</Link>}
       >
         <ResendConfirmation email={registeredEmail} />
       </AuthCard>
@@ -47,19 +52,36 @@ export default function RegisterPage() {
 
   return (
     <AuthCard
-      title="حساب جديد"
-      subtitle="اعمل حساب عشان تطلب وتتابع طلباتك."
+      title={t("auth.register.title")}
+      subtitle={t("auth.register.subtitle")}
       footer={
         <>
-          عندك حساب؟ <Link to="/auth/login">سجّل دخول</Link>
+          {t("auth.register.haveAccount")} <Link to="/auth/login">{t("auth.register.login")}</Link>
         </>
       }
     >
       <form className="form-grid" onSubmit={handleSubmit}>
-        <Field label="الاسم الأول" required minLength={3} maxLength={100} value={form.firstName} onChange={set("firstName")} />
-        <Field label="اسم العيلة" required minLength={3} maxLength={100} value={form.lastName} onChange={set("lastName")} />
         <Field
-          label="البريد الإلكتروني"
+          label={t("auth.firstName")}
+          required
+          minLength={3}
+          maxLength={100}
+          value={form.firstName}
+          onChange={set("firstName")}
+          error={fieldError(error, "firstName")}
+        />
+        <Field
+          label={t("auth.lastName")}
+          required
+          minLength={3}
+          maxLength={100}
+          value={form.lastName}
+          onChange={set("lastName")}
+          error={fieldError(error, "lastName")}
+        />
+        <Field
+          label={t("auth.email")}
+          error={fieldError(error, "email")}
           type="email"
           dir="ltr"
           autoComplete="email"
@@ -69,7 +91,8 @@ export default function RegisterPage() {
           className="span-2"
         />
         <Field
-          label="كلمة السر"
+          label={t("auth.password")}
+          error={fieldError(error, "password")}
           type="password"
           dir="ltr"
           autoComplete="new-password"
@@ -82,7 +105,7 @@ export default function RegisterPage() {
           <PasswordRules password={form.password} />
         </div>
         <Field
-          label="أكّد كلمة السر"
+          label={t("auth.confirmPassword")}
           type="password"
           dir="ltr"
           autoComplete="new-password"
@@ -92,9 +115,10 @@ export default function RegisterPage() {
           className="span-2"
         />
         <div className="span-2">
-          <FormError>{error}</FormError>
+          {/* field errors are already under their inputs; show the rest here */}
+          <FormError>{error && !error.fieldErrors ? error.message : null}</FormError>
           <button type="submit" className="btn btn-primary btn-block" disabled={isSubmitting}>
-            {isSubmitting ? "بنعمل الحساب…" : "اعمل الحساب"}
+            {isSubmitting ? t("auth.register.submitting") : t("auth.register.submit")}
           </button>
         </div>
       </form>

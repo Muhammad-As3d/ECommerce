@@ -126,6 +126,33 @@
   flex: none;
 }
 
+/* ar ⇄ en toggle in the header */
+.lang-switch {
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+}
+
+.lang-switch:hover {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.lang-switch:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
 .header-icon-link {
   display: flex;
   align-items: center;
@@ -156,7 +183,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 8px 6px 16px;
+  /* logical padding: the icon side (inline-start) is tighter, in RTL and LTR alike */
+  padding-block: 6px;
+  padding-inline: 8px 16px;
   border-radius: 999px;
   background: var(--ink);
   color: #fff;
@@ -1497,5 +1526,438 @@
 
   .mobile-bar-cart {
     position: relative;
+  }
+}
+
+/* =====================================================================
+   Motion & polish (ui-ux-pro-max: "Stagger List — Standard", motion 5/10)
+   Rules: enter = ease-out, press = fast, max 1–2 animated things per view,
+   everything collapses to instant under prefers-reduced-motion (index.css).
+   ===================================================================== */
+
+/* ---- Page change: whole page fades up a little ---- */
+.page-enter {
+  animation: page-in var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ---- Header: soft shadow appears once you scroll (scroll-driven, no JS) ---- */
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: header-lift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 80px;
+  }
+
+  @keyframes header-lift {
+    to {
+      box-shadow: 0 10px 30px -18px rgba(20, 33, 61, 0.35);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: saturate(1.4) blur(10px);
+    }
+  }
+}
+
+.brand-mark {
+  transition: transform var(--dur-slow) var(--ease-spring);
+}
+
+.brand:hover .brand-mark {
+  transform: rotate(12deg) scale(1.08);
+}
+
+.brand-name {
+  letter-spacing: 0;
+}
+
+.search-box {
+  transition: border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+}
+
+.search-box:focus-within {
+  box-shadow: 0 0 0 4px var(--blue-soft);
+}
+
+/* ---- Cart badge pops when the count changes ---- */
+.cart-count {
+  animation: pop 420ms var(--ease-spring);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+}
+
+.cart-pill {
+  transition: background-color var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.cart-pill:active {
+  transform: scale(0.97);
+}
+
+/* Category pills */
+.category-nav a {
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.category-nav a:active {
+  transform: scale(0.96);
+}
+
+/* ---- Buttons: lift on hover, press down on click ---- */
+.btn {
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 10px 22px -12px rgba(47, 107, 216, 0.8);
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 80ms;
+}
+
+.icon-btn,
+.stepper button {
+  transition: background-color var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.icon-btn:active:not(:disabled),
+.stepper button:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+/* ---- Hero ---- */
+.hero h1 {
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.hero-text > * {
+  animation: rise var(--dur-slow) var(--ease-out) both;
+}
+
+.hero-text > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.hero-text > :nth-child(3) {
+  animation-delay: 160ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.hero-text {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(120% 140% at 0% 0%, #4f86ea 0%, var(--blue) 45%, var(--blue-dark) 100%);
+}
+
+/* soft light blob behind the heading */
+.hero-text::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -80px;
+  bottom: -120px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.hero-art {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 55%, #ffffff 0%, var(--blue-soft) 62%);
+}
+
+.hero-bean {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 24px 28px rgba(31, 79, 168, 0.28));
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: rotate(-18deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-10deg) translateY(-14px);
+  }
+}
+
+.hero-bean-sm {
+  position: absolute;
+  width: 34px;
+  color: var(--blue-muted);
+  --bean-line: var(--blue-soft);
+  animation: float 7s ease-in-out infinite;
+}
+
+.hero-bean-a {
+  top: 18%;
+  inset-inline-start: 18%;
+  animation-delay: -2s;
+}
+
+.hero-bean-b {
+  bottom: 16%;
+  inset-inline-end: 20%;
+  width: 26px;
+  animation-delay: -4s;
+}
+
+/* dashed ring slowly turning around the bean */
+.hero-ring {
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  border: 2px dashed var(--blue-muted);
+  animation: spin 40s linear infinite;
+}
+
+/* three wisps of steam rising above the bean */
+.hero-steam {
+  position: absolute;
+  top: calc(50% - 150px);
+  display: flex;
+  gap: 14px;
+}
+
+.hero-steam i {
+  width: 6px;
+  height: 46px;
+  border-radius: 999px;
+  background: linear-gradient(to top, transparent, rgba(47, 107, 216, 0.35), transparent);
+  animation: steam 3.2s ease-in-out infinite;
+}
+
+.hero-steam i:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.hero-steam i:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scaleY(0.6);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scaleY(1.1);
+  }
+}
+
+/* ---- Perks: stagger in, icon bounces on hover ---- */
+.perk {
+  animation: rise var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(200ms + var(--i, 0) * 70ms);
+}
+
+.perk-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 16px -10px rgba(31, 79, 168, 0.5);
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+.perk:hover .perk-icon {
+  transform: translateY(-3px) rotate(-6deg);
+}
+
+/* ---- Shelves: heading underline + reveal while scrolling ---- */
+.shelf-head h2 {
+  position: relative;
+  padding-bottom: 6px;
+}
+
+.shelf-head h2::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--coffee);
+}
+
+@supports (animation-timeline: view()) {
+  .shelf {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+
+/* ---- Product grid: cards enter one after another ---- */
+.product-grid > li {
+  animation: card-in 420ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 11) * 55ms);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+.product-media {
+  transition: box-shadow var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+
+.product-media img {
+  transition: transform 600ms var(--ease-out);
+}
+
+.product-card:hover .product-media {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 36px -24px rgba(20, 33, 61, 0.55);
+}
+
+.product-card:hover .product-media img {
+  transform: scale(1.06);
+}
+
+.product-name {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  transition: color var(--dur) var(--ease-out);
+}
+
+.product-card:hover .product-name {
+  color: var(--blue-dark);
+}
+
+.product-price {
+  font-family: var(--font-heading);
+}
+
+.badge-low {
+  animation: pulse-soft 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse-soft {
+  50% {
+    box-shadow: 0 0 0 6px rgba(47, 107, 216, 0.18);
+  }
+}
+
+/* ---- Lists, panels, toasts ---- */
+.order-row,
+.cart-row {
+  transition: background-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+
+.order-row:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.cart-row,
+.order-row,
+.timeline li {
+  animation: rise var(--dur-slow) var(--ease-out) both;
+}
+
+.timeline li:nth-child(2) { animation-delay: 60ms; }
+.timeline li:nth-child(3) { animation-delay: 120ms; }
+.timeline li:nth-child(4) { animation-delay: 180ms; }
+.timeline li:nth-child(n + 5) { animation-delay: 240ms; }
+
+.auth-card,
+.empty-state {
+  animation: card-in var(--dur-slow) var(--ease-out) both;
+}
+
+.empty-icon {
+  animation: float-y 4s ease-in-out infinite;
+}
+
+@keyframes float-y {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.choice {
+  transition: border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+}
+
+.field input,
+.field select,
+.field textarea {
+  transition: border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+}
+
+.form-error {
+  animation: shake 360ms var(--ease-out);
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+.toast {
+  animation: toast-in 380ms var(--ease-spring);
+}
+
+/* Infinite decorative loops stop completely for people who asked for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-bean,
+  .hero-bean-sm,
+  .hero-ring,
+  .hero-steam,
+  .badge-low,
+  .empty-icon {
+    animation: none !important;
+  }
+
+  .hero-steam {
+    display: none;
   }
 }

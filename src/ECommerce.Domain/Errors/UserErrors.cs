@@ -5,11 +5,11 @@ namespace ECommerce.Domain.Errors;
 public static class UserErrors
 {
     public static Error NotFound(string UserId) =>
-        Error.NotFound("User.NotFound", $"User with ID '{UserId}' was not found");
+        Error.NotFound("User.NotFound", $"User with ID '{UserId}' was not found", UserId);
     public static Error DuplicatedEmail =>
         Error.Conflict("User.DuplicatedEmail", "You entered email is already exists");
     public static Error EmailNotFound =>
-        Error.NotFound("User.DuplicatedEmail", "You entered email is already exists");
+        Error.NotFound("User.EmailNotFound", "this Email is not found.");
     public static Error EmailAlreadyConfirmed =>
         Error.BadRequest("User.EmailAlreadyConfirmed", "Your email is already confirmed");
     public static Error EmailIsNotConfirmed =>

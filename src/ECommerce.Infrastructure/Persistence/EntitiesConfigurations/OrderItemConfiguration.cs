@@ -16,7 +16,11 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
                 "[DiscountSnapshot] >= 0 AND [TaxSnapshot] >= 0");
         });
 
-        builder.Property(x => x.ProductNameSnapshot)
+        builder.Property(x => x.ProductNameEnSnapshot)
+            .IsRequired()
+            .HasMaxLength(200);
+
+        builder.Property(x => x.ProductNameArSnapshot)
             .IsRequired()
             .HasMaxLength(200);
 

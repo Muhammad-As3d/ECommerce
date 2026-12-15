@@ -1,4 +1,4 @@
-/* ===== Layout: sidebar on the right (RTL) + content ===== */
+/* ===== Layout: sidebar on the inline-start side (right in Arabic, left in English) + content ===== */
 body {
   background: var(--surface-alt);
 }
@@ -166,6 +166,36 @@ body {
   display: none;
 }
 
+/* ===== Language switch (ar ⇄ en) ===== */
+.lang-switch {
+  align-self: flex-start;
+  gap: 8px;
+}
+
+.lang-switch-code {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.mobile-lang {
+  margin-inline-start: auto;
+}
+
+/* top corner above the form (the other side is the colored panel) */
+.login-lang {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-start: 16px;
+}
+
 /* ===== Page header ===== */
 .page-header {
   display: flex;
@@ -201,8 +231,13 @@ body {
   font-weight: 600;
 }
 
+/* the chevron icon points left: in Arabic "back" is to the right, so flip it; in English keep it */
 .back-link svg {
   transform: scaleX(-1);
+}
+
+[dir="ltr"] .back-link svg {
+  transform: none;
 }
 
 .back-link:hover {
@@ -769,7 +804,7 @@ body {
   position: fixed;
   bottom: 24px;
   inset-inline-start: 50%;
-  transform: translateX(50%);
+  transform: translateX(50%); /* RTL: start = right, so move it back to the right by half */
   z-index: 100;
   display: flex;
   align-items: center;
@@ -782,6 +817,10 @@ body {
   font-weight: 600;
   box-shadow: var(--shadow);
   animation: toast-in 220ms ease-out;
+}
+
+[dir="ltr"] .toast {
+  transform: translateX(-50%); /* LTR: start = left */
 }
 
 .toast-success svg {
@@ -860,6 +899,7 @@ body {
 
 /* ===== Login ===== */
 .login-page {
+  position: relative; /* for the language switch in the corner */
   min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1252,9 +1292,17 @@ a.stat:hover {
     inset-inline-start: 0;
     z-index: 60;
     width: 280px;
-    transform: translateX(100%);
+    transform: translateX(100%); /* RTL: hidden off the right edge */
     transition: transform 200ms;
     box-shadow: var(--shadow);
+  }
+
+  [dir="ltr"] .sidebar {
+    transform: translateX(-100%); /* LTR: hidden off the left edge */
+  }
+
+  [dir="ltr"] .sidebar.is-open {
+    transform: none;
   }
 
   .sidebar.is-open {
@@ -1296,5 +1344,111 @@ a.stat:hover {
 
   .form-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================================================
+   Motion & polish — dashboards stay calm: short, purposeful, no loops.
+   ===================================================================== */
+.page-enter {
+  animation: page-in var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.money,
+.table td,
+.stat {
+  font-variant-numeric: tabular-nums;
+}
+
+.page-header h1,
+.card-title,
+.stat strong {
+  font-family: var(--font-heading);
+}
+
+.btn {
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+
+.nav-link {
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out),
+    padding var(--dur) var(--ease-out);
+}
+
+/* stat tiles stagger in on the overview page */
+.stats > * {
+  animation: rise var(--dur-slow) var(--ease-out) both;
+}
+
+.stats > :nth-child(2) { animation-delay: 60ms; }
+.stats > :nth-child(3) { animation-delay: 120ms; }
+.stats > :nth-child(4) { animation-delay: 180ms; }
+.stats > :nth-child(n + 5) { animation-delay: 240ms; }
+
+.stat {
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+}
+
+.stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.table tbody tr {
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.table tbody tr:hover {
+  background: var(--surface-alt);
+}
+
+.modal {
+  animation: modal-in 260ms var(--ease-out);
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.switch-knob {
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+.form-error {
+  animation: shake 360ms var(--ease-out);
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
   }
 }

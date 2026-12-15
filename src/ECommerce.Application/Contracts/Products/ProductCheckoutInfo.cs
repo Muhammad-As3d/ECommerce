@@ -2,7 +2,8 @@
 
 public sealed record ProductCheckoutInfo(
     Guid Id,
-    string Name,
+    string NameEn,
+    string NameAr,
     string Sku,
     decimal Price,
     int Stock,

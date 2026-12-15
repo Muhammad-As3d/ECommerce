@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { PASSWORD_RULES } from "../utils/password";
+import { useI18n } from "../i18n";
 
 // <label> + <input> + hint, wired together with ids so screen readers read them as one.
 export function Field({ label, hint, error, as = "input", className, children, ...inputProps }) {
@@ -28,11 +29,12 @@ export function Field({ label, hint, error, as = "input", className, children, .
 
 // Live checklist under the password field — mirrors RegexPattern.Password on the backend.
 export function PasswordRules({ password }) {
+  const { t } = useI18n();
   return (
-    <ul className="password-rules" aria-label="شروط كلمة السر">
+    <ul className="password-rules" aria-label={t("auth.passwordRulesAria")}>
       {PASSWORD_RULES.map((rule) => (
-        <li key={rule.label} data-ok={rule.test(password)}>
-          {rule.label}
+        <li key={rule.key} data-ok={rule.test(password)}>
+          {t(`auth.passwordRules.${rule.key}`)}
         </li>
       ))}
     </ul>

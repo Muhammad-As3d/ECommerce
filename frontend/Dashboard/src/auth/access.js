@@ -4,7 +4,8 @@
 //   [Authorize(Roles = "Admin")]   → orders, categories, product edit/toggle/images delete, roles
 //   [HasPermission("user:getAll")] → users screens, product create, product images upload
 // So every screen below says which one it needs, and the sidebar / buttons follow the same rule.
-// That way the admin never clicks something that ends in "403 مش مسموح".
+// That way the admin never clicks something that ends in "403 Forbidden".
+import { t } from "../i18n";
 
 export const ADMIN_ROLE = "Admin";
 
@@ -21,13 +22,14 @@ export const P = {
 };
 
 // Sidebar items. `role` = needs that role, `permission` = needs that permission (Admin has all of them).
+// `label` / `group` are i18n keys (nav.orders, nav.groups.store) — the Layout translates them when it renders.
 export const NAV_ITEMS = [
-  { to: "/", label: "الرئيسية", icon: "home", group: "", role: ADMIN_ROLE },
-  { to: "/orders", label: "الطلبات", icon: "orders", group: "المتجر", role: ADMIN_ROLE },
-  { to: "/products", label: "المنتجات", icon: "box", group: "المتجر", role: ADMIN_ROLE },
-  { to: "/categories", label: "الأقسام", icon: "tag", group: "المتجر", role: ADMIN_ROLE },
-  { to: "/users", label: "المستخدمين", icon: "users", group: "الإدارة", permission: P.usersGetAll },
-  { to: "/roles", label: "الأدوار والصلاحيات", icon: "shield", group: "الإدارة", role: ADMIN_ROLE },
+  { to: "/", label: "nav.home", icon: "home", group: "", role: ADMIN_ROLE },
+  { to: "/orders", label: "nav.orders", icon: "orders", group: "store", role: ADMIN_ROLE },
+  { to: "/products", label: "nav.products", icon: "box", group: "store", role: ADMIN_ROLE },
+  { to: "/categories", label: "nav.categories", icon: "tag", group: "store", role: ADMIN_ROLE },
+  { to: "/users", label: "nav.users", icon: "users", group: "admin", permission: P.usersGetAll },
+  { to: "/roles", label: "nav.roles", icon: "shield", group: "admin", role: ADMIN_ROLE },
 ];
 
 // Can this session open this screen / press this button?
@@ -45,70 +47,29 @@ export const canEnterDashboard = (session) => NAV_ITEMS.some((item) => allows(se
 // First screen this account can open — where to land after login.
 export const homePathFor = (session) => NAV_ITEMS.find((item) => allows(session, item))?.to ?? "/";
 
-// ---------- Permission names in Arabic, grouped by the part before ":" ----------
-export const PERMISSION_GROUPS = {
-  product: "المنتجات",
-  category: "الأقسام",
-  order: "الطلبات",
-  user: "المستخدمين",
-  cart: "السلة",
-  address: "العناوين",
-};
+// ---------- Permission names, grouped by the part before ":" ----------
+// The words live in i18n (permissions.groups.* / permissions.labels.*), translated when read.
+const GROUP_ORDER = ["product", "category", "order", "user", "cart", "address"];
 
-const PERMISSION_LABELS = {
-  "address:read": "عرض العناوين",
-  "address:update": "تعديل العناوين",
-  "address:delete": "حذف العناوين",
-  "cart:read": "عرض السلة",
-  "cart:add": "إضافة للسلة",
-  "cart:remove": "حذف من السلة",
-  "cart:update": "تعديل السلة",
-  "cart:clear": "تفريغ السلة",
-  "order:read": "عرض طلب",
-  "order:read all": "عرض كل الطلبات",
-  "order:read user": "عرض طلبات عميل",
-  "order:checkout": "إتمام الشراء",
-  "order:cancel": "إلغاء طلب",
-  "order:process": "بدء تجهيز طلب",
-  "order:ship": "شحن طلب",
-  "order:deliver": "تأكيد التسليم",
-  "order:status-history": "سجل حالة الطلب",
-  "order:update": "تعديل طلب",
-  "order:delete": "حذف طلب",
-  "category:read": "عرض قسم",
-  "category:read all": "عرض كل الأقسام",
-  "category:read products": "عرض منتجات قسم",
-  "category:update": "تعديل قسم",
-  "category:add": "إضافة قسم",
-  "category:toggle": "إيقاف / تفعيل قسم",
-  "product:read": "عرض المنتجات",
-  "product:add": "إضافة منتج",
-  "product:update": "تعديل منتج",
-  "product:toggle": "إيقاف / تفعيل منتج",
-  "product:add images": "رفع صور منتج",
-  "product:remove images": "حذف صور منتج",
-  "user:getAll": "عرض كل المستخدمين",
-  "user:get": "عرض مستخدم",
-  "user:Add": "إضافة مستخدم",
-  "user:update": "تعديل مستخدم",
-  "user:disable": "إيقاف / تفعيل مستخدم",
-  "user:unlock": "فك قفل مستخدم",
-};
+// t() returns the key itself when there is no text → a permission we don't know shows its raw name
+function translated(key, fallback) {
+  const text = t(key);
+  return text === key ? fallback : text;
+}
 
-export const permissionLabel = (permission) => PERMISSION_LABELS[permission] ?? permission;
+export const permissionLabel = (permission) => translated(`permissions.labels.${permission}`, permission);
 
 // Permissions the backend really checks today with [HasPermission].
 // Everything else on the admin side is checked by the Admin role, so giving it to a custom role has no effect yet.
 export const ENFORCED_PERMISSIONS = new Set(Object.values(P));
 
-// ["product:add", "user:get", …] → [{ key: "product", label: "المنتجات", items: [...] }, …]
+// ["product:add", "user:get", …] → [{ key: "product", label: "Products", items: [...] }, …]
 export function groupPermissions(all) {
   const groups = new Map();
   for (const permission of all) {
     const key = permission.split(":")[0];
-    if (!groups.has(key)) groups.set(key, { key, label: PERMISSION_GROUPS[key] ?? key, items: [] });
+    if (!groups.has(key)) groups.set(key, { key, label: translated(`permissions.groups.${key}`, key), items: [] });
     groups.get(key).items.push(permission);
   }
-  const order = Object.keys(PERMISSION_GROUPS);
-  return [...groups.values()].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+  return [...groups.values()].sort((a, b) => GROUP_ORDER.indexOf(a.key) - GROUP_ORDER.indexOf(b.key));
 }

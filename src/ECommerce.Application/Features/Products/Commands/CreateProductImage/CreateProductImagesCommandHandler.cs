@@ -5,13 +5,11 @@ namespace ECommerce.Application.Features.Products.Commands.CreateProductImage;
 internal class CreateProductImagesCommandHandler(IUnitOfWork unitOfWork, IFileService fileService, IDistributedCache distributedCache)
     : IRequestHandler<CreateProductImagesCommand, Result>
 {
-    private const string CacheKeyPrefix = "product";
 
     public async Task<Result> Handle(CreateProductImagesCommand request, CancellationToken cancellationToken)
     {
-        var cacheKey = $"{CacheKeyPrefix}:{request.ProductId}";
-
-        await distributedCache.RemoveAsync(cacheKey, cancellationToken);
+        foreach (var cacheKey in ProductCacheKeys.AllLanguages(request.ProductId))
+            await distributedCache.RemoveAsync(cacheKey, cancellationToken);
 
         var repo = unitOfWork.Repository<Product>();
 

@@ -6,14 +6,10 @@ public class UpdateProfileRequestValidator : AbstractValidator<UpdateProfileRequ
     {
         RuleFor(x => x.FirstName)
             .NotEmpty()
-            .WithMessage("First name is required.")
-            .MaximumLength(50)
-            .WithMessage("First name cannot exceed 50 characters.");
+            .MaximumLength(50);
 
         RuleFor(x => x.LastName)
             .NotEmpty()
-            .WithMessage("Last name is required.")
-            .MaximumLength(50)
-            .WithMessage("Last name cannot exceed 50 characters.");
+            .MaximumLength(50);
     }
 }

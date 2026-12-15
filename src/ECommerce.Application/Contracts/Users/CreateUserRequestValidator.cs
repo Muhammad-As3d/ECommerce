@@ -4,7 +4,7 @@ namespace ECommerce.Application.Contracts.Users;
 
 public class CreateUserRequestValidator : AbstractValidator<CreateUserRequest>
 {
-    public CreateUserRequestValidator()
+    public CreateUserRequestValidator(IStringLocalizer localizer)
     {
         RuleFor(x => x.FirstName)
            .Length(3, 100)
@@ -21,7 +21,8 @@ public class CreateUserRequestValidator : AbstractValidator<CreateUserRequest>
         RuleFor(x => x.Password)
             .NotEmpty()
             .Matches(RegexPattern.Password)
-            .WithMessage("password should be at least 8 digits and contains upperCase, lowercase, NonAlphanumeric");
+            .WithErrorCode("Validation.WeakPassword")
+            .WithMessage(_ => localizer["Validation.WeakPassword"].Value);
 
         RuleFor(x => x.Roles)
             .NotNull()
@@ -29,7 +30,8 @@ public class CreateUserRequestValidator : AbstractValidator<CreateUserRequest>
 
         RuleFor(x => x.Roles)
             .Must(x => x.Distinct().Count() == x.Count)
-            .WithMessage("You cannot add duplicated role for the same user.")
+            .WithErrorCode("Validation.DuplicatedRoles")
+            .WithMessage(_ => localizer["Validation.DuplicatedRoles"].Value)
             .When(x => x.Roles != null);
     }
 }

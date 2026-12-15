@@ -10,16 +10,12 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
     IOptions<AppSettings> appSettings, SignInManager<User> signInManager,
     IJwtProvider jwtProvider, ApplicationDbContext context, ILogger<AuthService> logger) : IAuthService
 {
-    private readonly UserManager<User> _userManager = userManager;
-    private readonly IEmailSender _emailSender = emailSender;
     private readonly AppSettings _appSettings = appSettings.Value;
-    private readonly SignInManager<User> _signInManager = signInManager;
-    private readonly IJwtProvider _jwtProvider = jwtProvider;
     private readonly int _refreshTokenExpirationDays = 14;
 
     public async Task<Result> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
     {
-        var emailIsExists = await _userManager.Users.AnyAsync(x => x.Email == request.Email, cancellationToken);
+        var emailIsExists = await userManager.Users.AnyAsync(x => x.Email == request.Email, cancellationToken);
 
         if (emailIsExists)
             return UserErrors.DuplicatedEmail;
@@ -32,7 +28,7 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
             UserName = request.Email
         };
 
-        var result = await _userManager.CreateAsync(user, request.Password);
+        var result = await userManager.CreateAsync(user, request.Password);
 
         if (!result.Succeeded)
             return result.ToError();
@@ -44,7 +40,7 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
 
     public async Task<Result> ConfirmationEmailAsync(ConfirmationEmailRequest request)
     {
-        if (await _userManager.FindByIdAsync(request.UserId) is not { } user)
+        if (await userManager.FindByIdAsync(request.UserId) is not { } user)
             return UserErrors.InvalidCode;
 
         if (user.EmailConfirmed)
@@ -61,19 +57,19 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
             return UserErrors.InvalidCode;
         }
 
-        var result = await _userManager.ConfirmEmailAsync(user, code);
+        var result = await userManager.ConfirmEmailAsync(user, code);
 
         if (!result.Succeeded)
             return result.ToError();
 
-        await _userManager.AddToRoleAsync(user, DefaultRoles.Customer.Name);
+        await userManager.AddToRoleAsync(user, DefaultRoles.Customer.Name);
 
         return Result.Success();
     }
 
     public async Task<Result> ResendConfirmationEmailAsync(ResendConfirmationEmailRequest request)
     {
-        if (await _userManager.FindByEmailAsync(request.Email) is not { } user)
+        if (await userManager.FindByEmailAsync(request.Email) is not { } user)
             return Result.Success();
 
         if (user.EmailConfirmed)
@@ -86,13 +82,13 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
 
     public async Task<Result<AuthResponse>> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
     {
-        if (await _userManager.FindByEmailAsync(request.Email) is not { } user)
+        if (await userManager.FindByEmailAsync(request.Email) is not { } user)
             return UserErrors.InvalidCredentials;
 
         if (user.IsDisabled)
             return UserErrors.IsDisabled;
 
-        var result = await _signInManager.PasswordSignInAsync(user, request.Password, false, true);
+        var result = await signInManager.PasswordSignInAsync(user, request.Password, false, true);
 
         if (!result.Succeeded)
         {
@@ -107,7 +103,7 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
 
         var (userRoles, userPermissions) = await GetUserRolesAndPermissionsAsync(user, cancellationToken);
 
-        var (token, expiresIn) = _jwtProvider.GenerateTokenAsync(user, userRoles, userPermissions);
+        var (token, expiresIn) = jwtProvider.GenerateTokenAsync(user, userRoles, userPermissions);
         var refreshToken = GenerateRefreshToken();
         var refreshTokenExpiration = DateTime.UtcNow.AddDays(_refreshTokenExpirationDays);
 
@@ -118,7 +114,7 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
             UserId = user.Id,
         });
 
-        await _userManager.UpdateAsync(user);
+        await userManager.UpdateAsync(user);
 
         var response = new AuthResponse(user.Id, user.Email!, user.FirstName, user.LastName, token, expiresIn, refreshToken, refreshTokenExpiration);
 
@@ -127,12 +123,12 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
 
     public async Task<Result<AuthResponse>> GetRefreshTokenAsync(string token, string refreshToken)
     {
-        var userId = _jwtProvider.ValidateToken(token);
+        var userId = jwtProvider.ValidateToken(token);
 
         if (userId is null)
             return UserErrors.InvalidToken;
 
-        var user = await _userManager.Users.Where(x => x.Id == userId).Include(x => x.RefreshTokens).FirstOrDefaultAsync();
+        var user = await userManager.Users.Where(x => x.Id == userId).Include(x => x.RefreshTokens).FirstOrDefaultAsync();
 
         if (user is null)
             return UserErrors.InvalidCredentials;
@@ -154,7 +150,7 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
 
         var (roles, permissions) = await GetUserRolesAndPermissionsAsync(user, CancellationToken.None);
 
-        var (newToken, expiresIn) = _jwtProvider.GenerateTokenAsync(user, roles, permissions);
+        var (newToken, expiresIn) = jwtProvider.GenerateTokenAsync(user, roles, permissions);
         var newRefreshToken = GenerateRefreshToken();
         var refreshTokenExpiration = DateTime.UtcNow.AddDays(_refreshTokenExpirationDays);
 
@@ -165,7 +161,7 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
             UserId = userId,
         });
 
-        await _userManager.UpdateAsync(user);
+        await userManager.UpdateAsync(user);
 
         var response = new AuthResponse(user.Id, user.Email!, user.FirstName, user.LastName, newToken, expiresIn, newRefreshToken, refreshTokenExpiration);
 
@@ -174,12 +170,12 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
 
     public async Task<Result> RevokeRefreshTokenAsync(string token, string refreshToken)
     {
-        var userId = _jwtProvider.ValidateToken(token);
+        var userId = jwtProvider.ValidateToken(token);
 
         if (userId is null)
             return UserErrors.InvalidToken;
 
-        var user = await _userManager.Users.Where(x => x.Id == userId).Include(x => x.RefreshTokens).FirstOrDefaultAsync();
+        var user = await userManager.Users.Where(x => x.Id == userId).Include(x => x.RefreshTokens).FirstOrDefaultAsync();
 
         if (user is null)
             return UserErrors.InvalidToken;
@@ -198,13 +194,13 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
 
     public async Task<Result> SendResetPasswordCodeAsync(string email)
     {
-        if (await _userManager.FindByEmailAsync(email) is not { } user)
+        if (await userManager.FindByEmailAsync(email) is not { } user)
             return Result.Success();
 
         if (!user.EmailConfirmed)
             return UserErrors.EmailIsNotConfirmed;
 
-        var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var code = await userManager.GeneratePasswordResetTokenAsync(user);
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
 
         logger.LogInformation("Reset code => {code}", code);
@@ -220,14 +216,14 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
             ["year"] = DateTime.UtcNow.Year.ToString()
         });
 
-        await _emailSender.SendEmailAsync(user.Email!, $"Reset your {_appSettings.Name} password", body);
+        await emailSender.SendEmailAsync(user.Email!, $"Reset your {_appSettings.Name} password", body);
 
         return Result.Success();
     }
 
     public async Task<Result> ResetPasswordAsync(ResetPasswordRequest request)
     {
-        var user = await _userManager.FindByEmailAsync(request.Email);
+        var user = await userManager.FindByEmailAsync(request.Email);
 
         if (user is null || !user.EmailConfirmed)
             return UserErrors.InvalidCode;
@@ -237,11 +233,11 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
         try
         {
             var code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(request.Code));
-            result = await _userManager.ResetPasswordAsync(user, code, request.NewPassword);
+            result = await userManager.ResetPasswordAsync(user, code, request.NewPassword);
         }
         catch (FormatException)
         {
-            result = IdentityResult.Failed(_userManager.ErrorDescriber.InvalidToken());
+            result = IdentityResult.Failed(userManager.ErrorDescriber.InvalidToken());
         }
 
         if (!result.Succeeded)
@@ -252,7 +248,7 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
 
     private async Task SendConfirmationEmailAsync(User user)
     {
-        var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+        var code = await userManager.GenerateEmailConfirmationTokenAsync(user);
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
 
         logger.LogInformation("Confirmation code => {Code}", code);
@@ -268,7 +264,7 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
             ["year"] = DateTime.UtcNow.Year.ToString()
         });
 
-        await _emailSender.SendEmailAsync(user.Email!, $"Confirm your {_appSettings.Name} email", body);
+        await emailSender.SendEmailAsync(user.Email!, $"Confirm your {_appSettings.Name} email", body);
     }
 
     private static string GenerateRefreshToken() =>
@@ -276,7 +272,7 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
 
     private async Task<(IEnumerable<string> roles, IEnumerable<string> permissions)> GetUserRolesAndPermissionsAsync(User user, CancellationToken cancellationToken)
     {
-        var userRoles = await _userManager.GetRolesAsync(user);
+        var userRoles = await userManager.GetRolesAsync(user);
 
         //var userPermissions = await context.Roles
         //    .Join(context.RoleClaims, r => r.Id, rc => rc.RoleId, (r, rc) => new { r, rc })

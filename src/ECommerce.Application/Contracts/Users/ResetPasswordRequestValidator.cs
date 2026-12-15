@@ -4,7 +4,7 @@ namespace ECommerce.Application.Contracts.Users;
 
 public class ResetPasswordRequestValidator : AbstractValidator<ResetPasswordRequest>
 {
-    public ResetPasswordRequestValidator()
+    public ResetPasswordRequestValidator(IStringLocalizer localizer)
     {
         RuleFor(x => x.Email)
             .NotEmpty()
@@ -16,6 +16,7 @@ public class ResetPasswordRequestValidator : AbstractValidator<ResetPasswordRequ
         RuleFor(x => x.NewPassword)
             .NotEmpty()
             .Matches(RegexPattern.Password)
-            .WithMessage("password should be at least 8 digits and contains upperCase, lowercase, NonAlphanumeric");
+            .WithErrorCode("Validation.WeakPassword")
+            .WithMessage(_ => localizer["Validation.WeakPassword"].Value);
     }
 }
