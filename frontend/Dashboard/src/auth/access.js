@@ -1,8 +1,8 @@
 // Who can see what in the dashboard.
 //
 // The backend guards admin endpoints in two different ways:
-//   [Authorize(Roles = "Admin")]   → orders, categories, product edit/toggle/images delete, roles
-//   [HasPermission("user:getAll")] → users screens, product create, product images upload
+//   [Authorize(Roles = "Admin")]   → orders, categories, product edit/toggle/images delete, banners list/edit/toggle/delete, roles
+//   [HasPermission("user:getAll")] → users screens, product create, product images upload, banner create
 // So every screen below says which one it needs, and the sidebar / buttons follow the same rule.
 // That way the admin never clicks something that ends in "403 Forbidden".
 import { t } from "../i18n";
@@ -13,6 +13,7 @@ export const ADMIN_ROLE = "Admin";
 export const P = {
   productAdd: "product:add",
   productAddImages: "product:add images",
+  bannerAdd: "banner:add",
   usersGetAll: "user:getAll",
   usersGet: "user:get",
   usersAdd: "user:Add",
@@ -28,6 +29,7 @@ export const NAV_ITEMS = [
   { to: "/orders", label: "nav.orders", icon: "orders", group: "store", role: ADMIN_ROLE },
   { to: "/products", label: "nav.products", icon: "box", group: "store", role: ADMIN_ROLE },
   { to: "/categories", label: "nav.categories", icon: "tag", group: "store", role: ADMIN_ROLE },
+  { to: "/banners", label: "nav.banners", icon: "image", group: "store", role: ADMIN_ROLE },
   { to: "/users", label: "nav.users", icon: "users", group: "admin", permission: P.usersGetAll },
   { to: "/roles", label: "nav.roles", icon: "shield", group: "admin", role: ADMIN_ROLE },
 ];
@@ -49,7 +51,7 @@ export const homePathFor = (session) => NAV_ITEMS.find((item) => allows(session,
 
 // ---------- Permission names, grouped by the part before ":" ----------
 // The words live in i18n (permissions.groups.* / permissions.labels.*), translated when read.
-const GROUP_ORDER = ["product", "category", "order", "user", "cart", "address"];
+const GROUP_ORDER = ["product", "category", "banner", "order", "user", "cart", "address"];
 
 // t() returns the key itself when there is no text → a permission we don't know shows its raw name
 function translated(key, fallback) {

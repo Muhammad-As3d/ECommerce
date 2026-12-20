@@ -31,6 +31,7 @@ public record ShippingAddressResponse(
 public record OrderItemResponse(
     Guid Id,
     string ProductName,
+    string? Variant,
     decimal UnitPrice,
     int Quantity,
     decimal TotalPrice

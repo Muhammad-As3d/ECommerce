@@ -1,4 +1,6 @@
-﻿namespace ECommerce.Api.ViewModels.Products;
+﻿using ECommerce.Application.Contracts.Products;
+
+namespace ECommerce.Api.ViewModels.Products;
 
 public record ProductRequest(
     Guid CategoryId,
@@ -6,9 +8,7 @@ public record ProductRequest(
     string NameAr,
     string DescriptionEn,
     string DescriptionAr,
-    int Stock,
-    int ModelYear,
-    decimal Price,
+    List<ProductVariantRequest> Variants,
     List<IFormFile> Images);
 
 public record ProductUpdateRequest(
@@ -16,9 +16,4 @@ public record ProductUpdateRequest(
     string NameEn,
     string NameAr,
     string DescriptionEn,
-    string DescriptionAr,
-    int Stock,
-    int ModelYear,
-    decimal Price);
-
-
+    string DescriptionAr);

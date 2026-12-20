@@ -5,6 +5,7 @@ import { useApi } from "../hooks/useApi";
 import * as addressesApi from "../api/addressesApi";
 import * as ordersApi from "../api/ordersApi";
 import { createPayment } from "../api/paymentsApi";
+import { rememberPayment } from "../utils/pendingPayment";
 import AddressCard from "../components/AddressCard";
 import AddressForm from "../components/AddressForm";
 import { Field, FormError } from "../components/Field";
@@ -54,6 +55,7 @@ export default function CheckoutPage() {
         // 2) card: ask the API for a Paymob payment, then leave our site to pay
         try {
           const payment = await createPayment(order.id);
+          rememberPayment(order.id, order.orderNumber); // /payment-result reads it when Paymob sends them back
           window.location.assign(payment.checkoutUrl);
           return;
         } catch {
@@ -148,6 +150,7 @@ export default function CheckoutPage() {
               <li key={item.id}>
                 <span>
                   {item.productName} <span className="muted">× {formatNumber(item.quantity)}</span>
+                  <small className="line-variant">{item.variant}</small>
                 </span>
                 <span>{formatPrice(item.subtotal)}</span>
               </li>

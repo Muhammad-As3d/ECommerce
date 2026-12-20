@@ -1,7 +1,7 @@
 ﻿namespace ECommerce.Api.ViewModels.Cart;
 
 public record CartItemRequest(
-    Guid ProductId,
+    Guid ProductVariantId,
     int Quantity
 );
 

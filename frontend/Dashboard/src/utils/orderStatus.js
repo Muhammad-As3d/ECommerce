@@ -45,6 +45,14 @@ export function nextAction(status) {
   return { ...action, label: t(`nextAction.${action.key}`), hint: t(`nextAction.${action.key}Hint`) };
 }
 
+// The admin can cancel until the order leaves with the courier (same rule as Order.Cancel()).
+const CANCELLABLE = ["PendingPayment", "PaymentFailed", "Confirmed", "Processing"];
+export const canCancel = (status) => CANCELLABLE.includes(status);
+
+// Statuses where the admin has nothing to do but wait for the customer → a short note instead of a button
+const WAITING = ["PendingPayment", "PaymentFailed"];
+export const waitingNote = (status) => (WAITING.includes(status) ? t(`waiting.${status}`) : undefined);
+
 export const paymentMethodLabel = (method) => translated(`paymentMethod.${method}`, method);
 
 const PAYMENT_TONE = {

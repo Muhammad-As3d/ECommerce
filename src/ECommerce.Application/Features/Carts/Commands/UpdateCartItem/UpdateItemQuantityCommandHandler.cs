@@ -13,7 +13,7 @@ internal class UpdateItemQuantityCommandHandler(IUnitOfWork unitOfWork, ICurrent
 
         var quantityExists = await unitOfWork
             .Repository<CartItem>()
-            .AnyAsync(x => x.Id == request.CartItemId && x.Product.Stock >= request.Quantity, cancellationToken);
+            .AnyAsync(x => x.Id == request.CartItemId && x.ProductVariant.Stock >= request.Quantity, cancellationToken);
 
         if (!quantityExists)
             return CartErrors.InsufficientStock;

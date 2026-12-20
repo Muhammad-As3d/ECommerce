@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import * as ordersApi from "../api/ordersApi";
 import { createPayment } from "../api/paymentsApi";
+import { rememberPayment } from "../utils/pendingPayment";
 import { useApi } from "../hooks/useApi";
 import AddressCard from "../components/AddressCard";
 import { Field, FormError } from "../components/Field";
@@ -34,6 +35,7 @@ export default function OrderDetailsPage() {
     setIsPaying(true);
     try {
       const payment = await createPayment(o.id);
+      rememberPayment(o.id, o.orderNumber); // /payment-result reads it when Paymob sends them back
       window.location.assign(payment.checkoutUrl);
     } catch (err) {
       setPayError(err.message);
@@ -71,6 +73,8 @@ export default function OrderDetailsPage() {
                 <li key={item.id}>
                   <span>
                     {item.productName} <span className="muted">× {formatNumber(item.quantity)}</span>
+                    {/* orders placed before variants existed have none */}
+                    {item.variant && <small className="line-variant">{item.variant}</small>}
                   </span>
                   <span>{formatPrice(item.totalPrice)}</span>
                 </li>

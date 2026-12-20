@@ -44,11 +44,8 @@ export default function LoginPage() {
       <div className="login-form-wrap">
         <form className="login-form form-stack" onSubmit={handleSubmit}>
           <div className="sidebar-brand" style={{ padding: 0 }}>
-            <Logo />
-            <div>
-              <strong>{t("brand.name")}</strong>
-              <span>{t("brand.dashboard")}</span>
-            </div>
+            <Logo label={t("brand.name")} />
+            <span>{t("brand.dashboard")}</span>
           </div>
           <div>
             <h1>{t("login.welcome")}</h1>

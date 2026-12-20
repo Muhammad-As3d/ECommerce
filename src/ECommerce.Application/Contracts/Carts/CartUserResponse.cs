@@ -17,7 +17,9 @@ public record CartResponse(
 public record CartItemResponse(
     Guid Id,
     Guid ProductId,
+    Guid ProductVariantId,
     string ProductName,
+    string Variant,
     string ImageUrl,
     decimal UnitPrice,
     int Quantity,

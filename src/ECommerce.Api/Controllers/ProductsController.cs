@@ -1,4 +1,8 @@
 ﻿using ECommerce.Api.Authorization;
+using ECommerce.Application.Contracts.Products;
+using ECommerce.Application.Features.Products.Commands.AddProductVariant;
+using ECommerce.Application.Features.Products.Commands.DeleteProductVariant;
+using ECommerce.Application.Features.Products.Commands.UpdateProductVariant;
 
 namespace ECommerce.Api.Controllers;
 
@@ -57,6 +61,34 @@ public class ProductsController(ISender sender) : ApiBaseController
         var command = request.Adapt<UpdateProductCommand>() with { Id = id };
 
         var result = await sender.Send(command, cancellationToken);
+
+        return HandleResult(result);
+    }
+
+    [Authorize(Roles = DefaultRoles.Admin.Name)]
+    [HttpPost("{id:Guid}/variants")]
+    public async Task<IActionResult> AddVariant([FromRoute] Guid id, [FromBody] ProductVariantRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new AddProductVariantCommand(id, request), cancellationToken);
+
+        return HandleResult(result);
+    }
+
+    [Authorize(Roles = DefaultRoles.Admin.Name)]
+    [HttpPut("{id:Guid}/variants/{variantId:Guid}")]
+    public async Task<IActionResult> UpdateVariant([FromRoute] Guid id, [FromRoute] Guid variantId,
+        [FromBody] ProductVariantRequest request, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new UpdateProductVariantCommand(id, variantId, request), cancellationToken);
+
+        return HandleResult(result);
+    }
+
+    [Authorize(Roles = DefaultRoles.Admin.Name)]
+    [HttpDelete("{id:Guid}/variants/{variantId:Guid}")]
+    public async Task<IActionResult> DeleteVariant([FromRoute] Guid id, [FromRoute] Guid variantId, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new DeleteProductVariantCommand(id, variantId), cancellationToken);
 
         return HandleResult(result);
     }

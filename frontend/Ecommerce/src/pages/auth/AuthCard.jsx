@@ -8,8 +8,7 @@ export default function AuthCard({ title, subtitle, children, footer }) {
     <div className="container auth-page">
       <div className="auth-card">
         <div className="auth-side">
-          <Logo className="auth-mark" />
-          <p className="brand-name">{t("brand.name")}</p>
+          <Logo className="auth-mark" label={t("brand.name")} />
           <p className="auth-side-note">{t("brand.tagline")}</p>
         </div>
         <div className="auth-form">

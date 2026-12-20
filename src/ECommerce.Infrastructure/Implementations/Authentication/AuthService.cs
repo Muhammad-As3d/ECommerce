@@ -73,7 +73,7 @@ public class AuthService(UserManager<User> userManager, IEmailSender emailSender
             return Result.Success();
 
         if (user.EmailConfirmed)
-            return UserErrors.EmailAlreadyConfirmed;
+            return UserErrors.EmailAlreadyConfirmed; 
 
         await SendConfirmationEmailAsync(user);
 

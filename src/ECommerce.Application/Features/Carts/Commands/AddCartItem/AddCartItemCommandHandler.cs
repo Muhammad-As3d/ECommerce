@@ -5,21 +5,21 @@ internal class AddCartItemCommandHandler(IUnitOfWork unitOfWork, ICurrentUser cu
 {
     public async Task<Result<Guid>> Handle(AddCartItemCommand request, CancellationToken cancellationToken)
     {
-        var productRepository = unitOfWork.Repository<Product>();
+        var variantRepository = unitOfWork.Repository<ProductVariant>();
         var cartRepository = unitOfWork.Repository<Cart>();
         var cartItemRepository = unitOfWork.Repository<CartItem>();
 
-        var product = await productRepository
+        var variant = await variantRepository
             .GetByPredicateProjectAsync(
-            x => x.Id == request.ProductId && !x.IsDeleted && x.IsActive,
+            x => x.Id == request.ProductVariantId && !x.IsDeleted && !x.Product.IsDeleted && x.Product.IsActive,
             x => new ProductCartInfo(
                 x.Stock,
                 x.Price), cancellationToken);
 
-        if (product is null)
-            return ProductErrors.NotFound(request.ProductId);
+        if (variant is null)
+            return ProductErrors.VariantNotFound(request.ProductVariantId);
 
-        if (product.Stock < request.Quantity)
+        if (variant.Stock < request.Quantity)
             return CartErrors.QuantityNotAvailable;
 
         var cartId = await cartRepository
@@ -34,13 +34,13 @@ internal class AddCartItemCommandHandler(IUnitOfWork unitOfWork, ICurrentUser cu
             cartId = cart.Id;
         }
 
-        var productAlreadyExists = await cartItemRepository
-            .AnyAsync(x => x.ProductId == request.ProductId && x.CartId == cartId.Value, cancellationToken);
+        var variantAlreadyExists = await cartItemRepository
+            .AnyAsync(x => x.ProductVariantId == request.ProductVariantId && x.CartId == cartId.Value, cancellationToken);
 
-        if (productAlreadyExists)
+        if (variantAlreadyExists)
             return CartErrors.ProductIsOnCart;
 
-        var cartItem = CartItem.Create(cartId.Value, request.ProductId, request.Quantity, product.Price);
+        var cartItem = CartItem.Create(cartId.Value, request.ProductVariantId, request.Quantity, variant.Price);
         await cartItemRepository.AddAsync(cartItem, cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

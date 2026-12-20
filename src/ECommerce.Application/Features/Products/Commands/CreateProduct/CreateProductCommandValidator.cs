@@ -1,4 +1,4 @@
-﻿using ECommerce.Application.Abstractions.Constants;
+﻿using ECommerce.Application.Abstractions.Validators;
 
 namespace ECommerce.Application.Features.Products.Commands.CreateProduct;
 
@@ -11,24 +11,17 @@ public class CreateProductCommandValidator : AbstractValidator<CreateProductComm
         RuleFor(c => c.DescriptionEn).NotEmpty().MaximumLength(500);
         RuleFor(c => c.DescriptionAr).NotEmpty().MaximumLength(500);
 
-        RuleFor(c => c.Price)
-            .GreaterThan(0);
+        RuleFor(c => c.Variants).NotEmpty();
+        RuleForEach(c => c.Variants).SetValidator(new ProductVariantRequestValidator());
 
-        RuleFor(c => c.Stock)
-            .GreaterThan(0);
+        RuleFor(c => c.Variants)
+            .Must(variants => variants.DistinctBy(v => (v.RoastLevel, v.BlendType, v.WeightGrams)).Count() == variants.Count)
+            .When(c => c.Variants is not null)
+            .WithMessage(_ => localizer["Product.VariantAlreadyExists"]);
 
-        RuleFor(c => c.Images)
-           .Must((request, images) =>
-           {
-               return images.All(file =>
-               {
-                   var extension = Path.GetExtension(file.FileName).ToLower();
-
-                   return FileSettings.AllowedImagesExtensions.Contains(extension);
-               });
-           })
-            .WithErrorCode("Validation.InvalidImageExtension")
-            .WithMessage(_ => localizer["Validation.InvalidImageExtension", string.Join(", ", FileSettings.AllowedImagesExtensions)].Value)
-           .When(x => x.Images is not null);
+        RuleForEach(c => c.Images)
+            .Cascade(CascadeMode.Stop)
+            .OverrideIndexer((_, _, _, _) => "")
+            .SetValidator(new ImageFileValidator(localizer));
     }
 }

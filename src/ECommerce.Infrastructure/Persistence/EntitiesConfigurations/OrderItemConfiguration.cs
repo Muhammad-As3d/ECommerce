@@ -27,8 +27,8 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
         builder.Property(x => x.SkuSnapshot)
             .HasMaxLength(100);
 
-        builder.Property(x => x.VariantAttributesSnapshot)
-            .HasMaxLength(1000);
+        builder.Property(x => x.VariantAttributesEnSnapshot).HasMaxLength(200);
+        builder.Property(x => x.VariantAttributesArSnapshot).HasMaxLength(200);
 
         builder.Property(x => x.UnitPriceSnapshot)
             .HasPrecision(18, 2);
@@ -44,6 +44,11 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
         builder.HasOne(x => x.Product)
             .WithMany()
             .HasForeignKey(x => x.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.ProductVariant)
+            .WithMany()
+            .HasForeignKey(x => x.ProductVariantId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

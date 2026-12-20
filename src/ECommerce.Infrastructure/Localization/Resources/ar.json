@@ -14,7 +14,9 @@
   "Validation.DuplicatedRoles": "لا يمكن إضافة نفس الدور أكثر من مرة لنفس المستخدم.",
   "Validation.DuplicatedPermissions": "لا يمكن إضافة نفس الصلاحية أكثر من مرة لنفس الدور.",
   "Validation.InvalidImageExtension": "امتداد الملف غير مسموح به. الامتدادات المسموحة: {0}",
+  "Validation.ImageTooLarge": "حجم الصورة أكبر من المسموح. الحد الأقصى: {0} ميجابايت",
   "Validation.InvalidDeliveryRange": "لا يمكن أن يكون تاريخ نهاية التوصيل المتوقع قبل تاريخ بدايته.",
+  "Validation.InvalidBannerDates": "يجب أن يكون تاريخ نهاية البنر بعد تاريخ بدايته.",
   "Validation.UnsupportedPaymentMethod": "طريقة الدفع غير مدعومة.",
 
   "Fields.Name": "الاسم",
@@ -25,6 +27,16 @@
   "Fields.Price": "السعر",
   "Fields.Stock": "الكمية المتاحة",
   "Fields.Images": "الصور",
+  "Fields.TitleAr": "العنوان بالعربية",
+  "Fields.TitleEn": "العنوان بالإنجليزية",
+  "Fields.SubtitleAr": "العنوان الفرعي بالعربية",
+  "Fields.SubtitleEn": "العنوان الفرعي بالإنجليزية",
+  "Fields.ImageAr": "الصورة العربية",
+  "Fields.ImageEn": "الصورة الإنجليزية",
+  "Fields.MobileImageAr": "صورة الموبايل العربية",
+  "Fields.MobileImageEn": "صورة الموبايل الإنجليزية",
+  "Fields.Position": "مكان الظهور",
+  "Fields.DisplayOrder": "ترتيب الظهور",
   "Fields.ProductId": "المنتج",
   "Fields.Quantity": "الكمية",
   "Fields.FirstName": "الاسم الأول",
@@ -59,6 +71,8 @@
   "Fields.SearchValue": "البحث",
 
   "Address.AddressNotFound": "لا توجد لديك أي عناوين حتى الآن.",
+
+  "Banner.NotFound": "البنر بالمعرّف '{0}' غير موجود.",
 
   "Cart.QuantityNotAvailable": "عذرًا، الكمية المطلوبة غير متوفرة.",
   "Cart.ProductIsOnCart": "هذا المنتج موجود بالفعل في سلة التسوق.",
@@ -98,6 +112,14 @@
   "Payment.NotFound": "عملية الدفع غير موجودة.",
   "Payment.AmountMismatch": "المبلغ المدفوع غير مطابق.",
 
+  "Product.VariantNotFound": "اختيار المنتج بالمعرّف '{0}' غير موجود.",
+  "Product.VariantAlreadyExists": "نفس التحميصة والنوع والوزن موجودين بالفعل لهذا المنتج.",
+  "Product.LastVariant": "يجب أن يحتوي المنتج على اختيار واحد على الأقل.",
+  "Fields.WeightGrams": "الوزن بالجرام",
+  "Fields.RoastLevel": "درجة التحميص",
+  "Fields.BlendType": "النوع",
+  "Fields.Variants": "اختيارات المنتج",
+  "Fields.ProductVariantId": "اختيار المنتج",
   "Product.NotFound": "المنتج بالمعرّف '{0}' غير موجود.",
   "Product.NotfoundProductImages": "لا توجد صور لهذا المنتج.",
 

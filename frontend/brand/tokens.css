@@ -2,35 +2,43 @@
    The ONE place for colors, type, radius and motion. Both apps import this file
    (Ecommerce/src/index.css and Dashboard/src/index.css), so a change here shows in both.
 
-   ربيع = spring: the palette goes from roasted (the brand color) to the green bean.
-   --brand   #1e1f14  hero, footer, buttons, logo
-   --bean    #cfd4a6  raw coffee bean: the one light color used ON the dark surfaces
-   --accent  #5c6630  cardamom: small highlights on white (badges, links on hover, money) */
+   Everything comes from the real shop and its packaging (photos in D:\Projects\RabaeCoffe):
+   --brand   #233f66  the navy label on every bag: header, buttons, footer
+   --turq    #2b8a9d  the turquoise paper cup: the cart, small happy accents
+   --kraft   #c9a27a  the kraft-paper bag: warm lines and soft backgrounds
+   --gold    #c8862a  the brass bean dispensers in the shop: tiny highlights only
+   --bg      #faf6ef  cream, like the bag's label panel — the page is warm, never pure white */
 :root {
   /* brand */
-  --brand: #1e1f14;
-  --brand-hover: #3b3e27;
-  --brand-soft: #eceede;
-  --brand-muted: #c6caae;
-  --brand-line: #3c3e2d; /* borders on dark surfaces */
-  --bean: #cfd4a6;
-  --bean-hover: #e0e4c0;
-  --accent: #5c6630;
+  --brand: #233f66;
+  --brand-hover: #2d5080;
+  --brand-deep: #152842; /* dark sections: footer, hero shade */
+  --brand-soft: #e4eaf3;
+  --brand-muted: #a9b7cc;
+  --brand-line: #34507a; /* borders on dark surfaces */
+  --tint: #dbe7f3;
+  --tint-hover: #ecf3fa;
+  --accent: #1d7385; /* turquoise dark enough for text on cream */
+  --turq: #2b8a9d;
+  --turq-soft: #dff0f2;
+  --kraft: #c9a27a;
+  --kraft-soft: #f1e6d6;
+  --gold: #c8862a;
 
   /* text on dark surfaces */
-  --on-brand: #f4f5ea;
-  --on-brand-muted: #b7ba9f;
+  --on-brand: #ffffff;
+  --on-brand-muted: #bac7da;
 
   /* neutral surfaces */
-  --bg: #ffffff;
+  --bg: #faf6ef;
   --surface: #ffffff;
-  --surface-alt: #f5f6f0;
-  --line: #e2e4d7;
-  --text: #1e1f14;
-  --muted: #5f6150;
+  --surface-alt: #f4ede2;
+  --line: #e6dccd;
+  --text: #1c2433;
+  --muted: #5b6372;
 
-  /* visible on both white and --brand */
-  --focus: #7f8c3d;
+  /* visible on both cream and --brand */
+  --focus: #2b8a9d;
 
   /* status */
   --good: #2c7348;
@@ -40,14 +48,17 @@
   --danger: #b42318;
   --danger-soft: #fdecea;
 
-  --radius-lg: 12px;
-  --radius: 8px;
-  --radius-sm: 5px;
+  /* soft and round, like the pouches — buttons are pills */
+  --radius-lg: 20px;
+  --radius: 14px;
+  --radius-sm: 10px;
   --radius-pill: 999px;
-  --shadow: 0 16px 36px -24px rgb(30 31 20 / 0.45);
+  --shadow: 0 16px 36px -24px rgb(21 40 66 / 0.45);
+  --shadow-lift: 0 22px 40px -26px rgb(21 40 66 / 0.55);
 
   /* Both families cover Arabic AND Latin, so the two languages share one look.
-     Rakkas: the hand-painted lettering of old Egyptian posters — brand name and big titles only.
+     Rakkas: the hand-painted lettering of old Egyptian posters — big titles only
+     (the brand name is drawn in the logo).
      Alexandria: everything people read or click. */
   --font: "Alexandria", system-ui, sans-serif;
   --font-display: "Rakkas", "Alexandria", serif;

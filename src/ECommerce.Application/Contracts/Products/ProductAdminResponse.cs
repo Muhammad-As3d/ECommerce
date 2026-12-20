@@ -8,9 +8,7 @@ public record ProductAdminResponse
     public string NameAr { get; init; } = string.Empty;
     public string DescriptionEn { get; init; } = string.Empty;
     public string DescriptionAr { get; init; } = string.Empty;
-    public int Stock { get; init; }
-    public int? ModelYear { get; init; }
-    public decimal Price { get; init; }
+    public List<ProductVariantResponse> Variants { get; init; } = [];
     public bool IsDeleted { get; init; }
     public List<string> ImageURLs { get; init; } = [];
 }

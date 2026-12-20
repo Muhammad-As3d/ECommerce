@@ -3,6 +3,7 @@ import Layout from "./components/Layout";
 import RequireAuth from "./auth/RequireAuth";
 import HomePage from "./pages/HomePage";
 import CategoryPage from "./pages/CategoryPage";
+import ProductPage from "./pages/ProductPage";
 import SearchPage from "./pages/SearchPage";
 import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
@@ -17,6 +18,7 @@ import ConfirmEmailPage from "./pages/auth/ConfirmEmailPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import "./App.css";
+import "./storefront.css"; // header, home, product cards, product page, footer — after App.css on purpose
 
 // URL → page. Pages inside <RequireAuth> send you to /auth/login first if you're not logged in.
 export default function App() {
@@ -25,10 +27,11 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="category/:categoryId" element={<CategoryPage />} />
+        <Route path="product/:productId" element={<ProductPage />} />
         <Route path="search" element={<SearchPage />} />
         <Route path="cart" element={<CartPage />} />
         <Route path="checkout" element={<RequireAuth><CheckoutPage /></RequireAuth>} />
-        <Route path="payment-result" element={<PaymentResultPage />} />
+        <Route path="payment-result" element={<RequireAuth><PaymentResultPage /></RequireAuth>} />
         <Route path="orders" element={<RequireAuth><OrdersPage /></RequireAuth>} />
         <Route path="orders/:orderId" element={<RequireAuth><OrderDetailsPage /></RequireAuth>} />
         <Route path="account" element={<RequireAuth><AccountPage /></RequireAuth>} />

@@ -12,4 +12,5 @@ public record CancelOrderInfo(
 
 public record CancelOrderProductInfo(
     Guid? ProductId,
+    Guid? ProductVariantId,
     int Quantity);

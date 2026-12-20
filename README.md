@@ -8,7 +8,6 @@
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
 [![Redis](https://img.shields.io/badge/Redis-7.4-DC382D?logo=redis&logoColor=white)](https://redis.io/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
 A RESTful API and two React single-page apps that cover the core workflows of a modern
 online store—from secure authentication and catalog management to transactional
@@ -26,8 +25,7 @@ ECommerce is a portfolio project that demonstrates practical full-stack engineer
 with modern .NET and React. It has three parts:
 
 - **API** — an ASP.NET Core Web API that separates business rules from framework and
-  infrastructure concerns, uses CQRS to organize application workflows, and runs as a
-  complete local environment through Docker Compose.
+  infrastructure concerns and uses CQRS to organize application workflows.
 - **Storefront** — a React single-page app where customers browse the catalog, manage
   their cart, check out, pay, and track their orders.
 - **Admin dashboard** — a React single-page app for managing products, categories,
@@ -51,7 +49,7 @@ consistent error responses, efficient querying, and an easy developer experience
 ### Catalog management
 
 - Category and product management
-- Product image upload and persistent Docker storage
+- Product image upload and storage
 - Product activation/deactivation
 - Pagination, filtering, searching, and dynamic sorting
 - Specification Pattern for reusable query definitions
@@ -105,7 +103,7 @@ consistent error responses, efficient querying, and an easy developer experience
 - Centralized exception handling with request and trace identifiers
 - Structured request and application logging with Serilog
 - Interactive OpenAPI documentation powered by Scalar
-- Health check endpoint and automatic database migrations on Docker startup
+- Health check endpoint and optional automatic database migrations on startup
 
 ### Reliability and performance
 
@@ -162,7 +160,6 @@ flowchart LR
 | Observability | Serilog, request logging, trace-aware Problem Details, health checks |
 | Documentation | OpenAPI, Scalar |
 | Messaging | SMTP email delivery with MailKit |
-| DevOps | Docker, Docker Compose, Linux containers, health checks, persistent volumes |
 
 ## 🧠 Engineering Highlights
 
@@ -215,8 +212,6 @@ when Paymob's signed webhook reports a successful transaction.
 
 ```text
 ECommerce/
-├── compose.yaml
-├── .env.example
 ├── ECommerce.slnx
 ├── frontend/
 │   ├── Ecommerce/          # customer storefront (React + Vite)
@@ -240,8 +235,7 @@ ECommerce/
     │   ├── Controllers/
     │   ├── Exceptions/
     │   ├── Hubs/
-    │   ├── ViewModels/
-    │   └── Dockerfile
+    │   └── ViewModels/
     ├── ECommerce.Application/
     │   ├── Features/
     │   ├── Contracts/
@@ -262,15 +256,12 @@ ECommerce/
 
 ### Prerequisites
 
-The recommended backend setup only requires:
-
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- SQL Server (LocalDB, Express, or Developer edition)
+- A current [Node.js](https://nodejs.org/) LTS release for the React apps
 - Git
 
-For running the API without Docker, install the .NET 10 SDK, SQL Server, and Redis
-locally. The React apps need a current [Node.js](https://nodejs.org/) LTS release.
-
-### Run the API with Docker
+### Run the API
 
 1. Clone the repository:
 
@@ -279,43 +270,24 @@ locally. The React apps need a current [Node.js](https://nodejs.org/) LTS releas
    cd ECommerce
    ```
 
-2. Create your local environment file:
+2. Set the connection string and secrets in `src/ECommerce.Api/appsettings.Development.json`
+   or with [user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets):
+   `ConnectionStrings:DefaultConnection`, `Jwt:Key` (at least 32 random characters),
+   `MailSetting:*`, and `Paymob:*`.
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-   On macOS or Linux:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-3. Replace the `change-me` values in `.env`. Use a strong SQL Server password and a
-   JWT key with at least 32 random characters.
-
-4. Build and start the full stack:
+3. Apply the database migrations:
 
    ```bash
-   docker compose up --build -d
+   dotnet ef database update --project src/ECommerce.Infrastructure --startup-project src/ECommerce.Api
    ```
 
-5. Confirm that all containers are running:
+   Alternatively, set `Database:ApplyMigrations` to `true` to migrate on startup.
+
+4. Run the API:
 
    ```bash
-   docker compose ps
+   dotnet run --project src/ECommerce.Api --launch-profile https
    ```
-
-The stack starts three services:
-
-| Service | Default URL/Port |
-|---|---|
-| API | `http://localhost:8080` |
-| SQL Server | `localhost:1433` |
-| Redis | `localhost:6379` |
-
-Database migrations are applied automatically when the API starts. SQL Server, Redis,
-and uploaded product images use named volumes, so data survives container recreation.
 
 ### Run the React apps
 
@@ -327,9 +299,6 @@ Both apps use the Vite dev server, which forwards API calls (`/api`, `/Auth`, `/
    ```bash
    dotnet run --project src/ECommerce.Api --launch-profile https
    ```
-
-   To use the Docker API instead, change `API_TARGET` in each app's `vite.config.js`
-   to `http://localhost:8080`.
 
 2. Start the storefront:
 
@@ -354,29 +323,12 @@ Both apps use the Vite dev server, which forwards API calls (`/api`, `/Auth`, `/
 
 The dashboard only admits accounts with the `Admin` role or an admin permission.
 
-### Useful Docker commands
-
-```bash
-# Follow API logs
-docker compose logs -f api
-
-# Stop the stack and preserve data
-docker compose down
-
-# Stop the stack and delete all local project data
-docker compose down -v
-```
-
-> [!CAUTION]
-> `docker compose down -v` permanently removes the local database, Redis data, and
-> uploaded product images stored in Docker volumes.
-
 ## 📖 API Reference
 
 With the application running in the Development environment, open the interactive
 Scalar documentation:
 
-**[http://localhost:8080/scalar](http://localhost:8080/scalar)**
+**[https://localhost:7704/scalar](https://localhost:7704/scalar)**
 
 ### Main endpoint groups
 
@@ -420,19 +372,17 @@ permission, such as `product:add` or `user:getAll`.
 
 ## ⚙️ Configuration
 
-Docker Compose maps `.env` values to ASP.NET Core configuration using environment
-variables. The local `.env` file is intentionally excluded from Git; only
-`.env.example` should be committed.
+The API reads standard ASP.NET Core configuration (`appsettings.json`, user secrets,
+or environment variables such as `ConnectionStrings__DefaultConnection`).
 
-| Variable | Purpose |
+| Setting | Purpose |
 |---|---|
-| `API_PORT` | API port exposed on the host |
-| `SQL_DATABASE` | Application database name |
-| `SQL_SA_PASSWORD` | SQL Server administrator password |
-| `JWT_KEY` | Secret used to sign access tokens |
-| `JWT_ISSUER` / `JWT_AUDIENCE` | JWT validation settings |
-| `JWT_EXPIRY_MINUTES` | Access-token lifetime |
-| `MAIL_*` | SMTP server and sender configuration |
+| `ConnectionStrings:DefaultConnection` | SQL Server connection string |
+| `Database:ApplyMigrations` | Apply EF Core migrations on startup |
+| `Jwt:Key` | Secret used to sign access tokens |
+| `Jwt:Issuer` / `Jwt:Audience` | JWT validation settings |
+| `Jwt:ExpiryMinutes` | Access-token lifetime |
+| `MailSetting:*` | SMTP server and sender configuration |
 
 Card payments read the `Paymob` configuration section: `BaseUrl`, `SecretKey`,
 `PublicKey`, `HmacSecret`, `CardIntegrationId`, `NotificationUrl` (the public URL of the
@@ -441,7 +391,7 @@ webhook endpoint), and `RedirectionUrl` (the storefront's `/payment-result` page
 password-reset emails.
 
 > [!IMPORTANT]
-> Never commit `.env`, production connection strings, SMTP credentials, JWT keys, or
+> Never commit production connection strings, SMTP credentials, JWT keys, or
 > Paymob keys. Use a dedicated secret manager in deployed environments.
 
 ## 🔄 Request Flow

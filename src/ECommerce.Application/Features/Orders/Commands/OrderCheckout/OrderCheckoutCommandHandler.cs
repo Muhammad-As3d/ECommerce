@@ -3,7 +3,7 @@ using ECommerce.Application.Specifications.CartSpecification;
 namespace ECommerce.Application.Features.Orders.Commands.OrderCheckout;
 
 internal sealed class OrderCheckoutCommandHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser,
-    IOrderNumberGenerator orderNumberGenerator)
+    IOrderNumberGenerator orderNumberGenerator, ICacheService cacheService)
     : IRequestHandler<OrderCheckoutCommand, Result<OrderResponse>>
 {
     private const string Currency = "EGP";
@@ -38,21 +38,17 @@ internal sealed class OrderCheckoutCommandHandler(IUnitOfWork unitOfWork, ICurre
         if (addressInfo is null)
             return AddressErrors.AddressNotFound;
 
-        var productRepository = (IProductRepository)unitOfWork.Repository<Product>();
-        var productIds = cartItems.Select(x => x.ProductId).Distinct().ToArray();
-        var productsInfo = await productRepository.GetCheckoutInfoByIdsAsync(productIds, cancellationToken);
-
-        if (productsInfo.Count != productIds.Length)
-            return OrderErrors.ProductNotAvailable;
-
-        var productsById = productsInfo.ToDictionary(x => x.Id);
+        var variantRepository = (IProductVariantRepository)unitOfWork.Repository<ProductVariant>();
+        var variantIds = cartItems.Select(x => x.ProductVariantId).ToArray();
+        var variantsInfo = await variantRepository.GetCheckoutInfoByIdsAsync(variantIds, cancellationToken);
+        var variantsById = variantsInfo.ToDictionary(x => x.Id);
 
         foreach (var item in cartItems)
         {
-            if (!productsById.TryGetValue(item.ProductId, out var product) || product.IsDeleted || !product.IsActive)
+            if (!variantsById.TryGetValue(item.ProductVariantId, out var variant) || !variant.IsAvailable)
                 return OrderErrors.ProductNotAvailable;
 
-            if (item.Quantity <= 0 || product.Stock < item.Quantity)
+            if (item.Quantity <= 0 || variant.Stock < item.Quantity)
                 return CartErrors.InsufficientStock;
         }
 
@@ -66,12 +62,22 @@ internal sealed class OrderCheckoutCommandHandler(IUnitOfWork unitOfWork, ICurre
             addressInfo.PostalCode);
 
         var orderNumber = await orderNumberGenerator.GenerateAsync(cancellationToken);
-        var order = Order.Create(currentUser.Id, orderNumber, request.PaymentMethod, shippingAddress, Currency, ShippingFee);
+        var order = Order.Create(currentUser.Id, orderNumber, request.PaymentMethod, shippingAddress, Currency, shippingFee: ShippingFee);
 
         foreach (var item in cartItems)
         {
-            var product = productsById[item.ProductId];
-            order.AddItem(product.Id, product.NameEn, product.NameAr, product.Sku, product.Price, item.Quantity);
+            var variant = variantsById[item.ProductVariantId];
+
+            order.AddItem(
+                variant.ProductId,
+                variant.Id,
+                variant.NameEn,
+                variant.NameAr,
+                VariantLabel.En(variant.RoastLevel, variant.BlendType, variant.WeightGrams),
+                VariantLabel.Ar(variant.RoastLevel, variant.BlendType, variant.WeightGrams),
+                variant.Sku,
+                variant.Price,
+                item.Quantity);
         }
 
         // Card payments are created later via POST /payments (Paymob intention).
@@ -89,7 +95,7 @@ internal sealed class OrderCheckoutCommandHandler(IUnitOfWork unitOfWork, ICurre
         {
             foreach (var item in cartItems)
             {
-                var decreased = await productRepository.TryDecreaseStockAsync(item.ProductId, item.Quantity, cancellationToken);
+                var decreased = await variantRepository.TryDecreaseStockAsync(item.ProductVariantId, item.Quantity, cancellationToken);
 
                 if (!decreased)
                 {
@@ -119,6 +125,10 @@ internal sealed class OrderCheckoutCommandHandler(IUnitOfWork unitOfWork, ICurre
             throw;
         }
 
+        // GET products/{id} is cached with its stock, so it must be read again after a sale.
+        foreach (var key in variantsInfo.Select(x => x.ProductId).Distinct().SelectMany(ProductCacheKeys.AllLanguages))
+            await cacheService.RemoveAsync(key, cancellationToken);
+
         return Result.Success(new OrderResponse(
             order.Id,
             order.OrderNumber,
@@ -131,7 +141,7 @@ internal sealed class OrderCheckoutCommandHandler(IUnitOfWork unitOfWork, ICurre
                 (payment.Id,
                 payment.Method.ToString(),
                 payment.Status.ToString(),
-                null, payment.Amount, 
+                null, payment.Amount,
                 payment.Currency)));
     }
 

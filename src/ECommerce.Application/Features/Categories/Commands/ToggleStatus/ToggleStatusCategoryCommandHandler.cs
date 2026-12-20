@@ -8,7 +8,8 @@ public class ToggleStatusCategoryCommandHandler(IUnitOfWork unitOfWork) : IReque
     {
         var repo = _unitOfWork.Repository<Category>();
 
-        var isCategoryHasProducts = await repo.AnyAsync(x => x.Id == request.Id && x.Products.Any(), cancellationToken);
+        // Only products still shown in the store block it: a category whose products are all stopped can be stopped too.
+        var isCategoryHasProducts = await repo.AnyAsync(x => x.Id == request.Id && x.Products.Any(p => p.IsActive), cancellationToken);
 
         if (isCategoryHasProducts)
             return CategoryErrors.CategoryHasProducts;

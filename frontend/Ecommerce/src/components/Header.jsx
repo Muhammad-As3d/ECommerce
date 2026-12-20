@@ -5,24 +5,26 @@ import { useAuth } from "../auth/AuthContext";
 import { useCart } from "../cart/CartContext";
 import { useCategories } from "../hooks/useCategories";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
-import { formatNumber, formatPrice } from "../utils/format";
+import { formatNumber } from "../utils/format";
 import Icon from "./Icon";
-import LanguageSwitch from "./LanguageSwitch";
+import LanguageSwitch, { LanguagePills } from "./LanguageSwitch";
 import Logo from "./Logo";
 import { useI18n } from "../i18n";
 
-// Desktop: one white row — logo, category links, search, language, account, cart.
-// Phone:   menu button, logo in the middle, search + cart buttons. The links move into a side
-//          drawer (<dialog>) and the search box opens as a second row.
+// Desktop: one slim cream row — logo, links in the middle, then round buttons:
+//          [AR|EN] (search) (account) (cart). The search box drops down under the row.
+// Phone:   menu button, logo in the middle, search + cart. The links move into a side
+//          drawer (<dialog>).
 export default function Header() {
   const { user } = useAuth();
-  const { itemCount, total } = useCart();
+  const { itemCount } = useCart();
   const { t } = useI18n();
   const { pathname } = useLocation();
 
   const drawer = useRef(null);
   const searchInput = useRef(null);
   const [searchOpen, setSearchOpen] = useState(pathname === "/search");
+  const scrolled = useScrolled();
 
   function toggleSearch() {
     // flushSync: the box must be on screen before we can put the cursor in it
@@ -30,57 +32,61 @@ export default function Header() {
     searchInput.current?.focus();
   }
 
+  const accountLabel = user ? t("header.greeting", { name: user.firstName }) : t("header.loginRegister");
+
   return (
-    <header className="site-header">
+    <header className={scrolled ? "site-header is-scrolled" : "site-header"}>
       <div className="header-main container">
-        <button type="button" className="icon-btn phone-only" aria-label={t("header.openMenu")} onClick={() => drawer.current.showModal()}>
-          <Icon name="menu" size={26} />
+        <button type="button" className="circle-btn phone-only" aria-label={t("header.openMenu")} onClick={() => drawer.current.showModal()}>
+          <Icon name="menu" size={20} />
         </button>
 
         <Link to="/" className="brand" aria-label={t("brand.homeAria")}>
           <Logo className="brand-mark" />
-          <span className="brand-name">{t("brand.name")}</span>
         </Link>
 
         <nav className="category-nav" aria-label={t("header.categoriesAria")}>
           <NavLinks />
         </nav>
 
-        <SearchBox inputRef={searchInput} isOpen={searchOpen} />
-
         <div className="header-actions">
+          <LanguagePills />
+
           <button
             type="button"
-            className="icon-btn phone-only"
+            className="circle-btn"
             aria-label={t("header.searchAria")}
             aria-expanded={searchOpen}
+            aria-controls="header-search"
             onClick={toggleSearch}
           >
-            <Icon name="search" size={24} />
+            <Icon name={searchOpen ? "close" : "search"} size={19} />
           </button>
 
-          <LanguageSwitch />
-
-          <Link to={user ? "/account" : "/auth/login"} className="header-account">
-            <Icon name="user" size={24} />
-            <span className="header-account-label">
-              {user ? t("header.greeting", { name: user.firstName }) : t("header.loginRegister")}
-            </span>
+          <Link to={user ? "/account" : "/auth/login"} className="circle-btn header-account" title={accountLabel}>
+            <Icon name="user" size={19} />
+            <span className="visually-hidden">{accountLabel}</span>
           </Link>
 
-          {/* itemCount and total come from GET api/v1/carts */}
-          <Link to="/cart" className="header-cart" aria-label={t("header.cartAria", { count: formatNumber(itemCount) })}>
-            <span className="header-cart-icon">
-              <Icon name="cart" size={24} />
-              {/* key = count → the badge remounts and "pops" every time the cart changes */}
-              {itemCount > 0 && (
-                <span key={itemCount} className="cart-count">
-                  {formatNumber(itemCount)}
-                </span>
-              )}
-            </span>
-            {itemCount > 0 && <span className="header-cart-total num">{formatPrice(total)}</span>}
+          {/* itemCount comes from GET api/v1/carts */}
+          <Link to="/cart" className="circle-btn header-cart" aria-label={t("header.cartAria", { count: formatNumber(itemCount) })}>
+            <Icon name="cart" size={19} />
+            {/* key = count → the badge remounts and "pops" every time the cart changes */}
+            {itemCount > 0 && (
+              <span key={itemCount} className="cart-count">
+                {formatNumber(itemCount)}
+              </span>
+            )}
           </Link>
+        </div>
+      </div>
+
+      {/* The search row slides open under the header (grid 0fr → 1fr). inert while closed so Tab skips it. */}
+      <div id="header-search" className={searchOpen ? "header-search is-open" : "header-search"} inert={!searchOpen}>
+        <div className="header-search-inner">
+          <div className="container">
+            <SearchBox inputRef={searchInput} onEscape={() => setSearchOpen(false)} />
+          </div>
         </div>
       </div>
 
@@ -94,8 +100,7 @@ export default function Header() {
       >
         <div className="menu-drawer-body">
           <div className="menu-drawer-head">
-            <Logo className="brand-mark" />
-            <span className="brand-name">{t("brand.name")}</span>
+            <Logo className="brand-mark" label={t("brand.name")} />
             <button type="button" className="icon-btn" aria-label={t("header.closeMenu")} onClick={() => drawer.current.close()}>
               <Icon name="close" size={24} />
             </button>
@@ -108,6 +113,45 @@ export default function Header() {
       </dialog>
     </header>
   );
+}
+
+// The thin navy strip above the header. The messages are written twice in one long row that
+// slides forever; the second copy is hidden from screen readers so they hear each one once.
+export function AnnouncementBar() {
+  const { t } = useI18n();
+  const items = t("announce.items");
+
+  const row = (hidden) => (
+    <ul className="announce-row" aria-hidden={hidden || undefined}>
+      {items.map((text) => (
+        <li key={text}>
+          <Icon name="bean" size={14} />
+          {text}
+        </li>
+      ))}
+    </ul>
+  );
+
+  return (
+    <aside className="announce" aria-label={t("announce.label")}>
+      <div className="announce-track">
+        {row(false)}
+        {row(true)}
+      </div>
+    </aside>
+  );
+}
+
+// true once the page is scrolled a little → the header gets its shadow
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return scrolled;
 }
 
 // The same links for the desktop row and the phone drawer
@@ -138,7 +182,7 @@ function NavLinks({ onNavigate }) {
 // Live search: half a second after the user stops typing we open /search?q=…
 // and SearchPage sends GET api/v1/products?searchValue=… — no need to press Enter.
 // Enter still works and searches right away.
-function SearchBox({ inputRef, isOpen }) {
+function SearchBox({ inputRef, onEscape }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [params] = useSearchParams();
@@ -167,7 +211,8 @@ function SearchBox({ inputRef, isOpen }) {
   }
 
   return (
-    <form className={isOpen ? "search-box is-open" : "search-box"} role="search" onSubmit={handleSubmit}>
+    <form className="search-box" role="search" onSubmit={handleSubmit}>
+      <Icon name="search" size={20} />
       <input
         ref={inputRef}
         type="search"
@@ -175,9 +220,10 @@ function SearchBox({ inputRef, isOpen }) {
         aria-label={t("header.searchAria")}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && onEscape()}
       />
-      <button type="submit" aria-label={t("header.searchButton")}>
-        <Icon name="search" size={20} />
+      <button type="submit" className="btn btn-primary btn-sm">
+        {t("header.searchButton")}
       </button>
     </form>
   );

@@ -1,5 +1,5 @@
 // /products/new  → add a product (multipart form: data in BOTH languages + images together)
-// /products/:id  → edit data (JSON), add images, delete all images, show/hide in the store
+// /products/:id  → edit data (JSON) and variants, add images, delete all images, show/hide in the store
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useAuth } from "../auth/AuthContext";
@@ -17,8 +17,11 @@ import {
 import { fieldError } from "../api/client";
 import { useApi } from "../hooks/useApi";
 import { useI18n } from "../i18n";
+import { formatNumber } from "../utils/format";
 import Icon from "../components/Icon";
 import { useToast } from "../components/Toast";
+import VariantsEditor from "../components/VariantsEditor";
+import { findDuplicate, newRow, saveVariants, toBody, toRow } from "../utils/variants";
 import { ConfirmDialog, EmptyState, ErrorMessage, Field, FormError, Loading, PageHeader, Switch } from "../components/ui";
 
 // Same limits as Create/UpdateProductCommandValidator
@@ -79,10 +82,9 @@ function ProductForm({ initial, categories, onStatusChange }) {
     nameAr: initial?.nameAr ?? "",
     descriptionEn: initial?.descriptionEn ?? "",
     descriptionAr: initial?.descriptionAr ?? "",
-    price: initial?.price ?? "",
-    stock: initial?.stock ?? "",
-    modelYear: initial?.modelYear || "",
   });
+  const [variants, setVariants] = useState(() => initial?.variants.map(toRow) ?? [newRow()]); // what is on screen
+  const [savedVariants, setSavedVariants] = useState(initial?.variants ?? []); // what is in the database
   const [newImages, setNewImages] = useState([]); // [{ file, url }] picked for a NEW product
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -100,6 +102,11 @@ function ProductForm({ initial, categories, onStatusChange }) {
       setError({ message: t("productForm.needImage") });
       return;
     }
+    const duplicate = findDuplicate(variants);
+    if (duplicate) {
+      setError({ message: t("variants.duplicate", { number: formatNumber(duplicate) }) });
+      return;
+    }
     setBusy(true);
     const body = {
       categoryId: form.categoryId,
@@ -107,17 +114,18 @@ function ProductForm({ initial, categories, onStatusChange }) {
       nameAr: form.nameAr.trim(),
       descriptionEn: form.descriptionEn.trim(),
       descriptionAr: form.descriptionAr.trim(),
-      price: Number(form.price),
-      stock: Number(form.stock),
     };
-    // ModelYear is a non-nullable int on the backend: leave it out when empty (never send null)
-    if (form.modelYear) body.modelYear = Number(form.modelYear);
     try {
       if (isNew) {
-        await createProduct({ ...body, images: newImages.map((item) => item.file) });
+        await createProduct({ ...body, variants: variants.map(toBody), images: newImages.map((item) => item.file) });
         toast.success(t("productForm.added", { name: lang === "ar" ? body.nameAr : body.nameEn }));
       } else {
         await updateProduct(product.id, body);
+        await saveVariants(product.id, savedVariants, variants, (saved, rows) => {
+          // also called when one request fails, so pressing "save" again only sends what is left
+          setSavedVariants(saved);
+          setVariants(rows);
+        });
         toast.success(t("productForm.saved"));
       }
       navigate("/products");
@@ -208,38 +216,7 @@ function ProductForm({ initial, categories, onStatusChange }) {
               ))}
             </Field>
 
-            <Field
-              label={t("productForm.modelYear")}
-              type="number"
-              min={1900}
-              max={2100}
-              value={form.modelYear}
-              onChange={set("modelYear")}
-              error={fieldError(error, "ModelYear")}
-            />
-
-            <Field
-              label={t("productForm.price")}
-              type="number"
-              required
-              min={0.01}
-              step="0.01"
-              value={form.price}
-              onChange={set("price")}
-              error={fieldError(error, "Price")}
-            />
-
-            <Field
-              label={t("productForm.stock")}
-              type="number"
-              required
-              min={1}
-              step="1"
-              value={form.stock}
-              onChange={set("stock")}
-              hint={t("productForm.stockHint")}
-              error={fieldError(error, "Stock")}
-            />
+            <VariantsEditor rows={variants} onChange={setVariants} error={error} />
 
             {isNew && fieldError(error, "Images") && <p className="field-error span-2">{fieldError(error, "Images")}</p>}
 

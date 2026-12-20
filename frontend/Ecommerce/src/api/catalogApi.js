@@ -6,8 +6,15 @@ export async function getCategories() {
   return page.items;
 }
 
+// GET api/v1/banners?position=HomeHero → [{ id, title, subtitle, imageUrl, mobileImageUrl, position, displayOrder }]
+// Only the banners running right now, already sorted. position: HomeHero | HomeMiddle | HomeEnd
+export function getBanners(position) {
+  return apiFetch(`/api/v1/banners?${new URLSearchParams({ position })}`);
+}
+
 // GET api/v1/products → PaginatedList<ProductResponse>
-// items: [{ id, name, description, stock, modelYear, price, imageURLs }]
+// items: [{ id, categoryId, categoryName, name, description, imageURLs, minPrice, isInStock,
+//           variants: [{ id, roastLevel, blendType, weightGrams, price, stock, sku }] }]
 // categoryId is optional and goes in the query string (?categoryId=...), not the route.
 export function getProducts({ categoryId, pageNumber = 1, pageSize = 12, search = "" } = {}) {
   const params = new URLSearchParams({ pageNumber, pageSize });

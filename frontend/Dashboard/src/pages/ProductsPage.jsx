@@ -6,12 +6,17 @@ import { getCatalog, toggleProduct } from "../api/catalogApi";
 import { useApi } from "../hooks/useApi";
 import { useI18n } from "../i18n";
 import { formatNumber, formatPrice } from "../utils/format";
-import Logo from "../components/Logo";
+import { CupMark } from "../components/Logo";
 import Icon from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { Badge, ConfirmDialog, EmptyState, ErrorMessage, Loading, PageHeader, SearchInput, Switch } from "../components/ui";
 
 export const LOW_STOCK = 5;
+
+// Price and stock belong to the variants (roast / blend / weight), so a product row sums them up.
+const totalStock = (product) => product.variants.reduce((sum, v) => sum + v.stock, 0);
+const hasLowStock = (product) => product.variants.some((v) => v.stock <= LOW_STOCK);
+const hasManyPrices = (product) => product.variants.some((v) => v.price !== product.minPrice);
 
 // label = i18n key, translated when rendered
 const VIEWS = [
@@ -43,7 +48,7 @@ export default function ProductsPage() {
       (view === "all" ||
         (view === "active" && p.isActive) ||
         (view === "off" && !p.isActive) ||
-        (view === "low" && p.isActive && p.stock <= LOW_STOCK)),
+        (view === "low" && p.isActive && hasLowStock(p))),
   );
 
   async function toggle(product) {
@@ -134,18 +139,22 @@ export default function ProductsPage() {
                   <td>
                     <div className="cell-main">
                       <span className="thumb">
-                        {product.imageURLs?.[0] ? <img src={product.imageURLs[0]} alt="" /> : <Logo />}
+                        {product.imageURLs?.[0] ? <img src={product.imageURLs[0]} alt="" /> : <CupMark />}
                       </span>
                       <div>
                         <strong>{product.name}</strong>
-                        <span className="muted small">{product.modelYear ? t("products.model", { year: product.modelYear }) : ""}</span>
+                        <span className="muted small">{t("products.variantCount", { count: formatNumber(product.variants.length) })}</span>
                       </div>
                     </div>
                   </td>
                   <td>{product.categoryName}</td>
-                  <td className="money">{formatPrice(product.price)}</td>
+                  <td className="money">
+                    {hasManyPrices(product)
+                      ? t("products.priceFrom", { price: formatPrice(product.minPrice) })
+                      : formatPrice(product.minPrice)}
+                  </td>
                   <td>
-                    <Badge tone={product.stock <= LOW_STOCK ? "warn" : "muted"}>{formatNumber(product.stock)}</Badge>
+                    <Badge tone={hasLowStock(product) ? "warn" : "muted"}>{formatNumber(totalStock(product))}</Badge>
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <Switch

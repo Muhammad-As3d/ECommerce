@@ -27,10 +27,7 @@ public class UpdateProductCommandHandler(IUnitOfWork unitOfWork, IDistributedCac
             request.NameEn,
             request.NameAr,
             request.DescriptionEn,
-            request.DescriptionAr,
-            request.Stock,
-            request.ModelYear,
-            request.Price);
+            request.DescriptionAr);
 
         repo.PartialUpdate(product, changedProperties);
         await unitOfWork.SaveChangesAsync(cancellationToken);

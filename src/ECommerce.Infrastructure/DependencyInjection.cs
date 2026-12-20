@@ -3,6 +3,7 @@ using ECommerce.Infrastructure.Implementations.Authentication;
 using ECommerce.Infrastructure.Implementations.Services;
 using ECommerce.Infrastructure.Localization;
 using ECommerce.Infrastructure.Settings;
+using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Localization;
@@ -46,9 +47,10 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
         services.AddAuthenticationConfig(configuration);
         services.AddLocalizationConfig();
+        services.AddBackgroundJobs(connectionString);
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IProductVariantRepository, ProductVariantRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IAuthService, AuthService>();
@@ -65,6 +67,28 @@ public static class DependencyInjection
             .AddDbContextCheck<ApplicationDbContext>(name: "Database");
 
         return services;
+    }
+
+    private static IServiceCollection AddBackgroundJobs(this IServiceCollection services, string connectionString)
+    {
+        services.AddHangfire(config => config
+            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+            .UseSimpleAssemblyNameTypeSerializer()
+            .UseRecommendedSerializerSettings()
+            .UseSqlServerStorage(connectionString));
+
+        services.AddHangfireServer();
+        return services;
+    }
+
+    // Recurring jobs are saved in the HangFire tables: removing a job's class is not enough,
+    // its id must be removed too, or the server keeps trying to run a type that no longer exists.
+    public static void RegisterRecurringJobs(this IServiceProvider services)
+    {
+        var recurringJobs = services.GetRequiredService<IRecurringJobManager>();
+
+        // the stock-expiry job was replaced by taking the stock when Paymob confirms the payment
+        recurringJobs.RemoveIfExists("orders:expire-unpaid");
     }
 
     private static IServiceCollection AddPaymob(this IServiceCollection services)

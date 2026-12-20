@@ -1,3 +1,5 @@
+using ECommerce.Application.Contracts.Banners;
+
 namespace ECommerce.Application.Mappings;
 
 public class MappingProfile : IRegister
@@ -20,14 +22,38 @@ public class MappingProfile : IRegister
 
         #endregion
 
+        #region Banner
+        config.NewConfig<Banner, BannerResponse>()
+            .Map(dest => dest.Title, src => CurrentLanguage.IsArabic ? src.TitleAr : src.TitleEn)
+            .Map(dest => dest.Subtitle, src => CurrentLanguage.IsArabic ? src.SubtitleAr : src.SubtitleEn)
+            .Map(dest => dest.ImageUrl, src => ToPublicImageUrl(CurrentLanguage.IsArabic ? src.ImageUrlAr : src.ImageUrlEn))
+            .Map(dest => dest.MobileImageUrl, src => ToPublicImageUrl(CurrentLanguage.IsArabic
+                ? src.MobileImageUrlAr ?? src.ImageUrlAr
+                : src.MobileImageUrlEn ?? src.ImageUrlEn));
+
+        config.NewConfig<Banner, BannerAdminResponse>();
+
+        #endregion
+
         //Product Mappings
         config.NewConfig<Product, ProductResponse>()
+            .Map(dest => dest.CategoryName, src => CurrentLanguage.IsArabic ? src.Category.NameAr : src.Category.NameEn)
+            .Map(dest => dest.Variants, src => src.Variants
+                .Where(v => !v.IsDeleted)
+                .OrderBy(v => v.WeightGrams).ThenBy(v => v.RoastLevel).ThenBy(v => v.BlendType)
+                .Select(v => new ProductVariantResponse(v.Id, v.RoastLevel, v.BlendType, v.WeightGrams, v.Price, v.Stock, v.Sku))
+                .ToList())
             .Map(dest => dest.Name, src => CurrentLanguage.IsArabic ? src.NameAr : src.NameEn)
             .Map(dest => dest.Description, src => CurrentLanguage.IsArabic ? src.DescriptionAr : src.DescriptionEn)
             .Map(dest => dest.ImageURLs,
                 src => src.ProductImages.Select(x => ToPublicImageUrl(x.ImageUrl)).ToList());
 
         config.NewConfig<Product, ProductAdminResponse>()
+            .Map(dest => dest.Variants, src => src.Variants
+                .Where(v => !v.IsDeleted)
+                .OrderBy(v => v.WeightGrams).ThenBy(v => v.RoastLevel).ThenBy(v => v.BlendType)
+                .Select(v => new ProductVariantResponse(v.Id, v.RoastLevel, v.BlendType, v.WeightGrams, v.Price, v.Stock, v.Sku))
+                .ToList())
             .Map(dest => dest.ImageURLs,
                 src => src.ProductImages.Select(x => ToPublicImageUrl(x.ImageUrl)).ToList());
 
@@ -42,13 +68,15 @@ public class MappingProfile : IRegister
         config.NewConfig<CartItem, CartItemResponse>()
             .MapWith(src =>
             new CartItemResponse(src.Id,
-            src.ProductId,
-            CurrentLanguage.IsArabic ? src.Product.NameAr : src.Product.NameEn,
-            ToPublicImageUrl(src.Product.ProductImages.Select(x => x.ImageUrl).FirstOrDefault()),
+            src.ProductVariant.ProductId,
+            src.ProductVariantId,
+            CurrentLanguage.IsArabic ? src.ProductVariant.Product.NameAr : src.ProductVariant.Product.NameEn,
+            VariantLabel.Current(src.ProductVariant.RoastLevel, src.ProductVariant.BlendType, src.ProductVariant.WeightGrams),
+            ToPublicImageUrl(src.ProductVariant.Product.ProductImages.Select(x => x.ImageUrl).FirstOrDefault()),
             src.UnitPriceSnapshot,
             src.Quantity,
             src.Quantity * src.UnitPriceSnapshot,
-            src.Quantity < src.Product.Stock));
+            src.Quantity <= src.ProductVariant.Stock));
 
         config.NewConfig<Cart, CartResponse>()
             .MapWith(src => new CartResponse(src.Id, src.CartItems!.Count()));
@@ -62,8 +90,8 @@ public class MappingProfile : IRegister
             src.ProductId,
             CurrentLanguage.IsArabic ? src.Product.NameAr : src.Product.NameEn,
             ToPublicImageUrl(src.Product.ProductImages.Select(x => x.ImageUrl).FirstOrDefault()),
-            src.Product.Price,
-            src.Product.Stock > 0));
+            src.Product.Variants.Where(v => !v.IsDeleted).Min(v => v.Price),
+            src.Product.Variants.Any(v => !v.IsDeleted && v.Stock > 0)));
 
         config.NewConfig<Wishlist, WishlistResponse>()
             .MapWith(src => new WishlistResponse(src.Id, src.Items.Count()));
@@ -107,6 +135,7 @@ public class MappingProfile : IRegister
             .MapWith(item => new OrderItemResponse(
                 item.Id,
                 CurrentLanguage.IsArabic ? item.ProductNameArSnapshot : item.ProductNameEnSnapshot,
+                CurrentLanguage.IsArabic ? item.VariantAttributesArSnapshot : item.VariantAttributesEnSnapshot,
                 item.UnitPriceSnapshot,
                 item.Quantity,
                 item.Quantity * item.UnitPriceSnapshot
@@ -139,6 +168,7 @@ public class MappingProfile : IRegister
                 src.Items.Select(item => new OrderItemResponse(
                     item.Id,
                     CurrentLanguage.IsArabic ? item.ProductNameArSnapshot : item.ProductNameEnSnapshot,
+                    CurrentLanguage.IsArabic ? item.VariantAttributesArSnapshot : item.VariantAttributesEnSnapshot,
                     item.UnitPriceSnapshot,
                     item.Quantity,
                     item.Quantity * item.UnitPriceSnapshot

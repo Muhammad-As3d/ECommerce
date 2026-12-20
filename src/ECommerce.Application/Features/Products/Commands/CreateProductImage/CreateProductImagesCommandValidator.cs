@@ -1,4 +1,4 @@
-﻿using ECommerce.Application.Abstractions.Constants;
+﻿using ECommerce.Application.Abstractions.Validators;
 
 namespace ECommerce.Application.Features.Products.Commands.CreateProductImage;
 
@@ -6,20 +6,10 @@ public class CreateProductImagesCommandValidator : AbstractValidator<CreateProdu
 {
     public CreateProductImagesCommandValidator(IStringLocalizer localizer)
     {
-
-        RuleFor(c => c.Images)
-            .Must((request, images) =>
-            {
-                return images.All(file =>
-                {
-                    var extension = Path.GetExtension(file.FileName).ToLower();
-
-                    return FileSettings.AllowedImagesExtensions.Contains(extension);
-                });
-            })
-            .WithErrorCode("Validation.InvalidImageExtension")
-            .WithMessage(_ => localizer["Validation.InvalidImageExtension", string.Join(", ", FileSettings.AllowedImagesExtensions)].Value)
-            .When(x => x.Images is not null);
+        RuleForEach(c => c.Images)
+            .Cascade(CascadeMode.Stop)
+            .OverrideIndexer((_, _, _, _) => "")
+            .SetValidator(new ImageFileValidator(localizer));
     }
 }
 

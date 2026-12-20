@@ -40,6 +40,13 @@ public static class Permissions
     public const string AddProductImages = "product:add images";
     public const string RemoveProductImages = "product:remove images";
 
+    public const string GetAllBanner = "banner:GetAll";
+    public const string AddBanner = "banner:add";
+    public const string UpdateBanner = "banner:Update";
+    public const string GetForEditBanner = "banner:GetForEdit";
+    public const string DeleteBanner = "banner:Delete";
+    public const string ToggleStatusBanner = "banner:ToggleStatus";
+
     //Users
     public const string UsersGetAll = "user:getAll";
     public const string UsersGet = "user:get";

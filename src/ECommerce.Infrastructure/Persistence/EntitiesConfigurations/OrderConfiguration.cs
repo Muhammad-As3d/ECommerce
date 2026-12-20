@@ -42,8 +42,8 @@ public sealed class OrderConfiguration : AuditableEntityConfiguration<Order>
             .IsUnique();
 
         builder.HasIndex(x => new { x.UserId, x.CreatedOn });
-
         builder.HasIndex(x => new { x.Status, x.CreatedOn });
+        builder.HasIndex(x => new { x.Status, x.PaymentDueAt });
 
         builder.OwnsOne(x => x.ShippingAddress, address =>
         {

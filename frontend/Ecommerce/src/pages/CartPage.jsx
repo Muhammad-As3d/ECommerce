@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import { useCart } from "../cart/CartContext";
-import Logo from "../components/Logo";
+import { CupMark } from "../components/Logo";
 import Icon from "../components/Icon";
 import QuantityStepper from "../components/QuantityStepper";
 import { formatNumber, formatPrice } from "../utils/format";
@@ -46,13 +46,18 @@ export default function CartPage() {
           <ul className="cart-list">
             {items.map((item) => {
               const isBusy = busyId === item.id;
+              const url = `/product/${item.productId}?variant=${item.productVariantId}`;
+              const fullName = `${item.productName} (${item.variant})`; // two lines can share the product name
               return (
                 <li key={item.id} className="cart-row" aria-busy={isBusy}>
                   <div className="cart-thumb">
-                    {item.imageUrl ? <img src={item.imageUrl} alt="" /> : <Logo />}
+                    {item.imageUrl ? <img src={item.imageUrl} alt="" /> : <CupMark />}
                   </div>
                   <div className="cart-info">
-                    <p className="cart-name">{item.productName}</p>
+                    <p className="cart-name">
+                      <Link to={url}>{item.productName}</Link>
+                    </p>
+                    <p className="cart-variant">{item.variant}</p>
                     <p className="muted">{t("cart.perPiece", { price: formatPrice(item.unitPrice) })}</p>
                     {!item.isInStock && <p className="warn-text">{t("cart.notInStock")}</p>}
                   </div>
@@ -60,7 +65,7 @@ export default function CartPage() {
                     value={item.quantity}
                     onChange={(q) => changeQuantity(item, q)}
                     disabled={isBusy}
-                    label={t("product.quantityOf", { name: item.productName })}
+                    label={t("product.quantityOf", { name: fullName })}
                   />
                   <p className="cart-line-total">{formatPrice(item.subtotal)}</p>
                   <button
@@ -68,7 +73,7 @@ export default function CartPage() {
                     className="icon-btn"
                     onClick={() => removeItem(item)}
                     disabled={isBusy}
-                    aria-label={t("cart.remove", { name: item.productName })}
+                    aria-label={t("cart.remove", { name: fullName })}
                   >
                     <Icon name="trash" size={20} />
                   </button>

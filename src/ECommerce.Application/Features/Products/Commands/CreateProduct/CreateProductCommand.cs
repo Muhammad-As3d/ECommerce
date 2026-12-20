@@ -8,8 +8,6 @@ public record CreateProductCommand(
     string NameAr,
     string DescriptionEn,
     string DescriptionAr,
-    int Stock,
-    int ModelYear,
-    decimal Price,
+    List<ProductVariantRequest> Variants,
     List<IFormFile> Images
     ) : IRequest<Result<Guid>>;

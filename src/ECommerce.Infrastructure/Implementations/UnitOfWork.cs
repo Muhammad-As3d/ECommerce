@@ -13,7 +13,7 @@ public class UnitOfWork(ApplicationDbContext context, IMapper mapper)
 
     private static readonly Dictionary<Type, Func<ApplicationDbContext, IMapper, object>> _specialized = new()
     {
-        [typeof(Product)] = (ctx, mapper) => new ProductRepository(ctx, mapper)
+        [typeof(ProductVariant)] = (ctx, mapper) => new ProductVariantRepository(ctx, mapper)
     };
 
     public IGenericRepository<T> Repository<T>() where T : BaseEntity

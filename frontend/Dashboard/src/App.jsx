@@ -8,6 +8,7 @@ import OrdersPage from "./pages/OrdersPage";
 import ProductsPage from "./pages/ProductsPage";
 import ProductFormPage from "./pages/ProductFormPage";
 import CategoriesPage from "./pages/CategoriesPage";
+import BannersPage from "./pages/BannersPage";
 import UsersPage from "./pages/UsersPage";
 import RolesPage from "./pages/RolesPage";
 import RoleFormPage from "./pages/RoleFormPage";
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="products/new" element={guard("/products", <ProductFormPage />)} />
         <Route path="products/:productId" element={guard("/products", <ProductFormPage />)} />
         <Route path="categories" element={guard("/categories", <CategoriesPage />)} />
+        <Route path="banners" element={guard("/banners", <BannersPage />)} />
         <Route path="users" element={guard("/users", <UsersPage />)} />
         <Route path="roles" element={guard("/roles", <RolesPage />)} />
         <Route path="roles/new" element={guard("/roles", <RoleFormPage />)} />

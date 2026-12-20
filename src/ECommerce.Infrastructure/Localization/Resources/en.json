@@ -14,7 +14,9 @@
   "Validation.DuplicatedRoles": "You cannot add the same role more than once for the same user.",
   "Validation.DuplicatedPermissions": "You cannot add the same permission more than once for the same role.",
   "Validation.InvalidImageExtension": "File extension is not allowed. Allowed extensions: {0}",
+  "Validation.ImageTooLarge": "Image is too large. Maximum size: {0} MB",
   "Validation.InvalidDeliveryRange": "Estimated delivery end must not be before its start.",
+  "Validation.InvalidBannerDates": "Banner end date must be after its start date.",
   "Validation.UnsupportedPaymentMethod": "Unsupported payment method.",
 
   "Fields.Name": "Name",
@@ -25,6 +27,16 @@
   "Fields.Price": "Price",
   "Fields.Stock": "Stock",
   "Fields.Images": "Images",
+  "Fields.TitleAr": "Arabic Title",
+  "Fields.TitleEn": "English Title",
+  "Fields.SubtitleAr": "Arabic Subtitle",
+  "Fields.SubtitleEn": "English Subtitle",
+  "Fields.ImageAr": "Arabic Image",
+  "Fields.ImageEn": "English Image",
+  "Fields.MobileImageAr": "Arabic Mobile Image",
+  "Fields.MobileImageEn": "English Mobile Image",
+  "Fields.Position": "Position",
+  "Fields.DisplayOrder": "Display Order",
   "Fields.ProductId": "Product",
   "Fields.Quantity": "Quantity",
   "Fields.FirstName": "First Name",
@@ -59,6 +71,8 @@
   "Fields.SearchValue": "Search",
 
   "Address.AddressNotFound": "You don't have any addresses yet.",
+
+  "Banner.NotFound": "Banner with ID '{0}' was not found.",
 
   "Cart.QuantityNotAvailable": "Sorry, the requested quantity is not available.",
   "Cart.ProductIsOnCart": "This product is already in your cart.",
@@ -98,6 +112,14 @@
   "Payment.NotFound": "Payment was not found.",
   "Payment.AmountMismatch": "Paid amount does not match.",
 
+  "Product.VariantNotFound": "Product variant with ID '{0}' was not found.",
+  "Product.VariantAlreadyExists": "This product already has a variant with the same roast, blend and weight.",
+  "Product.LastVariant": "A product must have at least one variant.",
+  "Fields.WeightGrams": "Weight (g)",
+  "Fields.RoastLevel": "Roast level",
+  "Fields.BlendType": "Blend",
+  "Fields.Variants": "Variants",
+  "Fields.ProductVariantId": "Product variant",
   "Product.NotFound": "Product with ID '{0}' was not found.",
   "Product.NotfoundProductImages": "This product has no images.",
 

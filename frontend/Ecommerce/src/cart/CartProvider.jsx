@@ -11,7 +11,7 @@ export default function CartProvider({ children }) {
   const location = useLocation();
 
   const [cart, setCart] = useState(null);
-  const [busyId, setBusyId] = useState(null); // productId / cartItemId being changed right now
+  const [busyId, setBusyId] = useState(null); // variantId / cartItemId being changed right now
   const [notice, setNotice] = useState(null); // toast: { kind: "success" | "error", text }
   const noticeTimer = useRef(null);
 
@@ -89,22 +89,23 @@ export default function CartProvider({ children }) {
   const items = useMemo(() => visibleCart?.cartItems ?? [], [visibleCart]);
 
   const addToCart = useCallback(
-    (product, quantity = 1) => {
+    (product, variant, quantity = 1) => {
       if (!isLoggedIn) {
         goToLogin();
         return Promise.resolve(false);
       }
 
-      // POSTing the same product twice returns 400 "Cart.ProductIsOnCart",
+      // Two variants of one product are two separate cart lines.
+      // POSTing the same variant twice returns 400 "Cart.ProductIsOnCart",
       // so if it is already in the cart we PUT the new total quantity instead.
-      const existing = items.find((item) => item.productId === product.id);
+      const existing = items.find((item) => item.productVariantId === variant.id);
 
       return mutate(
-        product.id,
+        variant.id,
         () =>
           existing
             ? cartApi.updateCartItem(existing.id, existing.quantity + quantity)
-            : cartApi.addCartItem(product.id, quantity),
+            : cartApi.addCartItem(variant.id, quantity),
         t("cart.added", { name: product.name }),
       );
     },

@@ -11,11 +11,11 @@ internal class CreateProductCommandHandler(IUnitOfWork unitOfWork, IFileService 
              request.NameAr,
              request.DescriptionEn,
              request.DescriptionAr,
-             request.Stock,
-             request.ModelYear,
-             request.Price,
              request.CategoryId
              );
+
+        foreach (var variant in request.Variants)
+            product.AddVariant(variant.RoastLevel, variant.BlendType, variant.WeightGrams, variant.Price, variant.Stock);
 
         var imagesPaths = await fileService.UploadManyImageAsync(request.Images, cancellationToken);
 

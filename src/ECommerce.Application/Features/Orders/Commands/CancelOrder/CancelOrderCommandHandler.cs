@@ -1,8 +1,6 @@
-using ECommerce.Application.Interfaces.Repositories;
-
 namespace ECommerce.Application.Features.Orders.Commands.CancelOrder;
 
-internal sealed class CancelOrderCommandHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser)
+internal sealed class CancelOrderCommandHandler(IUnitOfWork unitOfWork, ICurrentUser currentUser, ICacheService cacheService)
     : IRequestHandler<CancelOrderCommand, Result<CancelOrderResponse>>
 {
     public async Task<Result<CancelOrderResponse>> Handle(CancelOrderCommand request, CancellationToken cancellationToken)
@@ -10,7 +8,7 @@ internal sealed class CancelOrderCommandHandler(IUnitOfWork unitOfWork, ICurrent
         var orderRepository = unitOfWork.Repository<Order>();
 
         var orderInfo = await orderRepository
-            .GetByPredicateProjectAsync(x => x.Id == request.OrderId && x.UserId == currentUser.Id,
+            .GetByPredicateProjectAsync(x => x.Id == request.OrderId && (request.ByAdmin || x.UserId == currentUser.Id),
             s => new CancelOrderInfo(
                 s.Id,
                 s.Status,
@@ -19,6 +17,7 @@ internal sealed class CancelOrderCommandHandler(IUnitOfWork unitOfWork, ICurrent
                 s.CancellationReason,
                 s.Items.Select(i => new CancelOrderProductInfo(
                     i.ProductId,
+                    i.ProductVariantId,
                     i.Quantity)).ToList()),
             cancellationToken);
 
@@ -34,7 +33,7 @@ internal sealed class CancelOrderCommandHandler(IUnitOfWork unitOfWork, ICurrent
             return OrderErrors.NotAllowedCancel;
 
         var previousStatus = orderInfo.Status;
-        var productRepository = (IProductRepository)unitOfWork.Repository<Product>();
+        var variantRepository = (IProductVariantRepository)unitOfWork.Repository<ProductVariant>();
 
         await unitOfWork.BeginTransactionAsync(cancellationToken);
 
@@ -51,8 +50,8 @@ internal sealed class CancelOrderCommandHandler(IUnitOfWork unitOfWork, ICurrent
 
             foreach (var item in orderInfo.ProductInfo)
             {
-                if (item.ProductId is Guid productId)
-                    await productRepository.IncreaseStockAsync(productId, item.Quantity, cancellationToken);
+                if (item.ProductVariantId is Guid variantId)
+                    await variantRepository.IncreaseStockAsync(variantId, item.Quantity, cancellationToken);
             }
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -63,6 +62,10 @@ internal sealed class CancelOrderCommandHandler(IUnitOfWork unitOfWork, ICurrent
             await unitOfWork.RollbackTransactionAsync(cancellationToken);
             throw;
         }
+
+        // The stock went back up: drop the cached products so the store shows it.
+        foreach (var key in orderInfo.ProductInfo.Select(x => x.ProductId).OfType<Guid>().Distinct().SelectMany(ProductCacheKeys.AllLanguages))
+            await cacheService.RemoveAsync(key, cancellationToken);
 
         return Result.Success(new CancelOrderResponse(orderInfo.Id, orderInfo.OrderNumber, OrderStatus.Cancelled,
             order.CancellationReason, order.CancelledAt));

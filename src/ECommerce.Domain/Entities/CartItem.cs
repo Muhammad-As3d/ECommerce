@@ -5,22 +5,22 @@ namespace ECommerce.Domain.Entities;
 public class CartItem : BaseEntity
 {
     public Guid CartId { get; set; }
-    public Guid ProductId { get; set; }
+    public Guid ProductVariantId { get; set; }
     public int Quantity { get; set; }
     public decimal UnitPriceSnapshot { get; set; }
 
     public Cart Cart { get; set; } = default!;
-    public Product Product { get; set; } = default!;
+    public ProductVariant ProductVariant { get; set; } = default!;
 
     private CartItem() { }
 
     public static CartItem CreateStub(Guid id) => new() { Id = id };
 
-    public static CartItem Create(Guid cartId, Guid productId, int quantity, decimal unitPriceSnapshot) =>
+    public static CartItem Create(Guid cartId, Guid productVariantId, int quantity, decimal unitPriceSnapshot) =>
         new()
         {
             CartId = cartId,
-            ProductId = productId,
+            ProductVariantId = productVariantId,
             Quantity = quantity,
             UnitPriceSnapshot = unitPriceSnapshot
         };

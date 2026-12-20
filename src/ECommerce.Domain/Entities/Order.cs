@@ -34,6 +34,7 @@ public class Order : AuditableEntity
     public string? CancellationReason { get; private set; }
     public string? TrackingNumber { get; private set; }
     public string? ShippingProvider { get; private set; }
+    public DateTimeOffset? PaymentDueAt { get; private set; }
 
     // Optimistic concurrency
     public byte[] RowVersion { get; private set; } = [];
@@ -59,7 +60,7 @@ public class Order : AuditableEntity
     }
 
     public static Order Create(string userId, string orderNumber, PaymentMethod paymentMethod, ShippingAddressSnapshot shippingAddress,
-        string currency = "EGP", decimal discountAmount = 0, decimal shippingFee = 0, decimal taxAmount = 0)
+        string currency = "EGP", decimal discountAmount = 0, decimal shippingFee = 0, decimal taxAmount = 0, TimeSpan paymentWindow = default)
     {
         if (string.IsNullOrWhiteSpace(userId))
             throw new ArgumentException("User is required.");
@@ -78,17 +79,19 @@ public class Order : AuditableEntity
             ShippingFee = shippingFee,
             TaxAmount = taxAmount,
             Status = paymentMethod == PaymentMethod.Card ? OrderStatus.PendingPayment : OrderStatus.Confirmed,
-            ConfirmedAt = paymentMethod == PaymentMethod.CashOnDelivery ? DateTimeOffset.UtcNow : null
+            ConfirmedAt = paymentMethod == PaymentMethod.CashOnDelivery ? DateTimeOffset.UtcNow : null,
+            PaymentDueAt = paymentMethod == PaymentMethod.Card ? DateTimeOffset.UtcNow.Add(paymentWindow) : null,
         };
     }
 
-    public void AddItem(Guid productId, string productNameEn, string productNameAr, string? sku, decimal unitPrice, int quantity)
+    public void AddItem(Guid productId, Guid productVariantId, string productNameEn, string productNameAr,
+        string variantEn, string variantAr, string? sku, decimal unitPrice, int quantity)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
-
         ArgumentOutOfRangeException.ThrowIfNegative(unitPrice);
 
-        _items.Add(OrderItem.Create(Id, productId, productNameEn, productNameAr, sku, unitPrice, quantity));
+        _items.Add(OrderItem.Create(Id, productId, productVariantId, productNameEn, productNameAr,
+            variantEn, variantAr, sku, unitPrice, quantity));
 
         RecalculateTotals();
     }

@@ -31,7 +31,7 @@ public class ProductSpecification : Specification<Product>
                 break;
 
             case "price":
-                sort(x => x.Price);
+                sort(x => x.Variants.Where(v => !v.IsDeleted).Min(v => v.Price));
                 break;
 
             default:

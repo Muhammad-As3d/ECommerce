@@ -41,11 +41,8 @@ export default function Layout() {
 
       <aside className={menuOpen ? "sidebar is-open" : "sidebar"}>
         <Link to="/" className="sidebar-brand">
-          <Logo />
-          <div>
-            <strong>{t("brand.name")}</strong>
-            <span>{t("brand.dashboard")}</span>
-          </div>
+          <Logo label={t("brand.name")} />
+          <span>{t("brand.dashboard")}</span>
         </Link>
 
         <nav aria-label={t("nav.label")}>

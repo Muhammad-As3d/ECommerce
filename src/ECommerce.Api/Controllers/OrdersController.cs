@@ -1,4 +1,5 @@
-﻿using ECommerce.Api.ViewModels.Orders;
+﻿using ECommerce.Api.Authorization;
+using ECommerce.Api.ViewModels.Orders;
 using ECommerce.Application.Features.Orders.Commands.CancelOrder;
 using ECommerce.Application.Features.Orders.Commands.MarkOrderAsDelivered;
 using ECommerce.Application.Features.Orders.Commands.MarkOrderAsShipped;
@@ -56,6 +57,14 @@ public class OrdersController(ISender sender) : ApiBaseController
     {
         var result = await sender.Send(new CancelOrderCommand(id, request.Reason), cancellationToken);
 
+        return HandleResult(result);
+    }
+
+    [HasPermission(Permissions.CancelOrders)]
+    [HttpPost("admin/orders/{id:guid}/cancel")]
+    public async Task<IActionResult> AdminCancel([FromRoute] Guid id, [FromBody] CancelOrderRequest request, CancellationToken ct = default)
+    {
+        var result = await sender.Send(new CancelOrderCommand(id, request.Reason, ByAdmin: true), ct);
         return HandleResult(result);
     }
 
