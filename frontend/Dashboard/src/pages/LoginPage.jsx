@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import { homePathFor } from "../auth/access";
-import BeanMark from "../components/BeanMark";
+import Logo from "../components/Logo";
 import Icon from "../components/Icon";
 import LanguageSwitch from "../components/LanguageSwitch";
 import { Field, FormError } from "../components/ui";
@@ -44,7 +44,7 @@ export default function LoginPage() {
       <div className="login-form-wrap">
         <form className="login-form form-stack" onSubmit={handleSubmit}>
           <div className="sidebar-brand" style={{ padding: 0 }}>
-            <BeanMark />
+            <Logo />
             <div>
               <strong>{t("brand.name")}</strong>
               <span>{t("brand.dashboard")}</span>

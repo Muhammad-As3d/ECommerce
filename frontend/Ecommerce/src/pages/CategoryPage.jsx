@@ -85,7 +85,7 @@ function CategoryProducts({ categoryId }) {
 
   return (
     <div className="container page">
-      <header className="page-head">
+      <header className="page-head is-centered">
         <h1>{category?.name ?? t("category.fallbackTitle")}</h1>
         {category?.description && <p>{category.description}</p>}
       </header>

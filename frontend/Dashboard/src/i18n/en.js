@@ -2,11 +2,11 @@
 // A key missing here falls back to the Arabic text (see i18n/index.js).
 export default {
   meta: {
-    title: "Dashboard | Nile Roastery",
+    title: "Dashboard | Rabee Coffee",
   },
 
   brand: {
-    name: "Nile Roastery",
+    name: "Rabee Coffee",
     dashboard: "Dashboard",
   },
 
@@ -382,6 +382,7 @@ export default {
     groups: {
       product: "Products",
       category: "Categories",
+      banner: "Banners",
       order: "Orders",
       user: "Users",
       cart: "Cart",
@@ -419,6 +420,7 @@ export default {
       "product:toggle": "Enable / disable a product",
       "product:add images": "Upload product images",
       "product:remove images": "Delete product images",
+      "banner:add": "Add banner",
       "user:getAll": "View all users",
       "user:get": "View a user",
       "user:Add": "Add a user",

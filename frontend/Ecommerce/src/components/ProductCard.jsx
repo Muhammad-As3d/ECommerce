@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useCart } from "../cart/CartContext";
 import { formatNumber, formatPrice } from "../utils/format";
-import BeanMark from "./BeanMark";
+import Logo from "./Logo";
 import QuantityStepper from "./QuantityStepper";
 import { useI18n } from "../i18n";
 
@@ -31,7 +31,7 @@ export default function ProductCard({ product }) {
         {image && !imageFailed ? (
           <img src={image} alt={product.name} loading="lazy" onError={() => setImageFailed(true)} />
         ) : (
-          <BeanMark className="product-placeholder" />
+          <Logo className="product-placeholder" />
         )}
         {isOutOfStock ? (
           <span className="badge badge-out">{t("product.outOfStock")}</span>

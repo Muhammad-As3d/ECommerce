@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import { useCart } from "../cart/CartContext";
-import BeanMark from "../components/BeanMark";
+import Logo from "../components/Logo";
 import Icon from "../components/Icon";
 import QuantityStepper from "../components/QuantityStepper";
 import { formatNumber, formatPrice } from "../utils/format";
@@ -49,7 +49,7 @@ export default function CartPage() {
               return (
                 <li key={item.id} className="cart-row" aria-busy={isBusy}>
                   <div className="cart-thumb">
-                    {item.imageUrl ? <img src={item.imageUrl} alt="" /> : <BeanMark />}
+                    {item.imageUrl ? <img src={item.imageUrl} alt="" /> : <Logo />}
                   </div>
                   <div className="cart-info">
                     <p className="cart-name">{item.productName}</p>

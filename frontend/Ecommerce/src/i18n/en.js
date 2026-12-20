@@ -1,6 +1,6 @@
 // English texts. Same keys as ar.js — add a key in both files.
 const en = {
-  meta: { title: "Nile Roastery | Egyptian Coffee" },
+  meta: { title: "Rabee Coffee", description: "Rabee Coffee: Egyptian coffee you pick by category and get delivered to your door." },
 
   lang: { switchTo: "العربية", switchAria: "التحويل للعربية" },
 
@@ -35,9 +35,9 @@ const en = {
   },
 
   brand: {
-    name: "Nile Roastery",
-    homeAria: "Nile Roastery — Home",
-    tagline: "Egyptian coffee, from our roastery to your home.",
+    name: "Rabee Coffee",
+    homeAria: "Rabee Coffee, home page",
+    tagline: "Egyptian coffee, from us to your door.",
   },
 
   header: {
@@ -50,10 +50,15 @@ const en = {
     searchPlaceholder: "Search for a coffee…",
     searchAria: "Search products",
     searchButton: "Search",
+    menu: "Menu",
+    openMenu: "Open the menu",
+    closeMenu: "Close the menu",
   },
 
   footer: {
-    linksAria: "Site links",
+    categories: "Our coffee",
+    linksTitle: "Useful links",
+    copyright: "© {year} Rabee Coffee. All rights reserved.",
     shop: "Shop",
     cart: "Cart",
     orders: "My orders",
@@ -105,10 +110,11 @@ const en = {
   },
 
   home: {
-    heroTitle: "Egyptian coffee, your way",
-    heroText: "Pick the coffee you love from our categories and get it delivered to your door.",
+    heroTitle: "Spring in every cup",
+    heroText: "Pick the coffee that suits your mood and get it delivered to your door.",
     shopNow: "Shop now",
-    perksAria: "Why order from us",
+    categoriesTitle: "How do you like your coffee?",
+    perksTitle: "Why buy from Rabee Coffee?",
     perks: {
       cash: { title: "Cash on delivery", text: "Get your coffee, then pay the courier." },
       card: { title: "Or pay by card", text: "Secure payment through Paymob." },

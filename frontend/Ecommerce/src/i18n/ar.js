@@ -1,6 +1,6 @@
 // Arabic texts. Same keys as en.js — add a key in both files.
 const ar = {
-  meta: { title: "محمصة النيل | بن مصري" },
+  meta: { title: "بن ربيع", description: "بن ربيع: بن مصري تختاره من الأقسام وتطلبه يوصلك لحد البيت." },
 
   lang: { switchTo: "English", switchAria: "Switch to English" },
 
@@ -36,9 +36,9 @@ const ar = {
   },
 
   brand: {
-    name: "محمصة النيل",
-    homeAria: "محمصة النيل — الرئيسية",
-    tagline: "بن مصري، من المحمصة لبيتك.",
+    name: "بن ربيع",
+    homeAria: "بن ربيع، الصفحة الرئيسية",
+    tagline: "بن مصري، من عندنا لحد بيتك.",
   },
 
   header: {
@@ -51,17 +51,27 @@ const ar = {
     searchPlaceholder: "دوّر على نوع البن…",
     searchAria: "البحث عن المنتجات",
     searchButton: "ابحث",
+    menu: "القائمة",
+    openMenu: "افتح القائمة",
+    closeMenu: "اقفل القائمة",
   },
 
   footer: {
-    linksAria: "روابط الموقع",
+    categories: "أقسام البن",
+    linksTitle: "روابط تهمك",
+    copyright: "© {year} بن ربيع. كل الحقوق محفوظة.",
     shop: "المتجر",
     cart: "السلة",
     orders: "طلباتي",
     account: "حسابي",
   },
 
-  mobileBar: { aria: "تنقل سريع", shop: "المتجر", cart: "السلة", account: "حسابي" },
+  mobileBar: {
+    aria: "تنقل سريع",
+    shop: "المتجر",
+    cart: "السلة",
+    account: "حسابي",
+  },
 
   product: {
     outOfStock: "خلصان",
@@ -106,14 +116,15 @@ const ar = {
   },
 
   home: {
-    heroTitle: "بن مصري على مزاجك",
-    heroText: "اختار البن اللي بتحبه من أقسامنا، واطلبه يوصلك لحد البيت.",
+    heroTitle: "ربيع في كل فنجان",
+    heroText: "اختار البن اللي على مزاجك، واطلبه يوصلك لحد البيت.",
     shopNow: "تسوق دلوقتي",
-    perksAria: "ليه تطلب مننا",
+    categoriesTitle: "تحب قهوتك إزاي؟",
+    perksTitle: "ليه تشتري من بن ربيع؟",
     perks: {
       cash: { title: "ادفع عند الاستلام", text: "استلم البن وادفع للمندوب." },
       card: { title: "أو ادفع بالكارت", text: "دفع آمن عن طريق Paymob." },
-      truck: { title: "شحن لكل المحافظات", text: "مصاريف الشحن ثابتة {fee}." },
+      truck: { title: "شحن لكل المحافظات", text: "مصاريف الشحن ثابتة {fee}" },
       route: { title: "تابع طلبك", text: "تشوف طلبك وصل لفين خطوة بخطوة." },
     },
     loadingCategories: "بنجهّز الأقسام…",
@@ -125,14 +136,14 @@ const ar = {
     searchPlaceholder: "دوّر جوه القسم ده…",
     searchAria: "البحث في القسم",
     search: "ابحث",
-    noResults: "مفيش نتايج لـ \"{q}\".",
+    noResults: 'مفيش نتايج لـ "{q}".',
     empty: "مفيش أصناف في القسم ده لسه.",
     loadMore: "عرض أصناف أكتر ({shown} من {total})",
   },
 
   search: {
     title: "نتايج البحث",
-    for: "عن \"{q}\"",
+    for: 'عن "{q}"',
     searching: "بندوّر…",
     empty: "مفيش منتجات بالاسم ده. جرّب كلمة تانية.",
   },
@@ -277,7 +288,8 @@ const ar = {
       submitting: "بنعمل الحساب…",
       submit: "اعمل الحساب",
       oneStepTitle: "فاضل خطوة واحدة",
-      oneStepText: "بعتنالك إيميل على {email}. افتح اللينك اللي فيه عشان تفعّل حسابك، وبعدها سجّل دخول.",
+      oneStepText:
+        "بعتنالك إيميل على {email}. افتح اللينك اللي فيه عشان تفعّل حسابك، وبعدها سجّل دخول.",
       goToLogin: "روح لتسجيل الدخول",
     },
     resend: {
@@ -289,7 +301,8 @@ const ar = {
       confirming: "بنأكد الإيميل…",
       wait: "لحظة واحدة",
       failedTitle: "ماقدرناش نأكد الإيميل",
-      failedHint: "ممكن يكون اللينك قديم. سجّل دخول وهنديك اختيار تبعت لينك جديد.",
+      failedHint:
+        "ممكن يكون اللينك قديم. سجّل دخول وهنديك اختيار تبعت لينك جديد.",
       doneTitle: "الإيميل اتأكد",
       doneText: "حسابك جاهز. سجّل دخول وابدأ اطلب.",
     },

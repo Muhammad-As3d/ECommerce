@@ -6,7 +6,7 @@ import { getCatalog, toggleProduct } from "../api/catalogApi";
 import { useApi } from "../hooks/useApi";
 import { useI18n } from "../i18n";
 import { formatNumber, formatPrice } from "../utils/format";
-import BeanMark from "../components/BeanMark";
+import Logo from "../components/Logo";
 import Icon from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { Badge, ConfirmDialog, EmptyState, ErrorMessage, Loading, PageHeader, SearchInput, Switch } from "../components/ui";
@@ -134,7 +134,7 @@ export default function ProductsPage() {
                   <td>
                     <div className="cell-main">
                       <span className="thumb">
-                        {product.imageURLs?.[0] ? <img src={product.imageURLs[0]} alt="" /> : <BeanMark />}
+                        {product.imageURLs?.[0] ? <img src={product.imageURLs[0]} alt="" /> : <Logo />}
                       </span>
                       <div>
                         <strong>{product.name}</strong>

@@ -53,6 +53,7 @@ function applyToDocument() {
   document.documentElement.lang = lang;
   document.documentElement.dir = getDir();
   document.title = translate("meta.title");
+  document.querySelector('meta[name="description"]')?.setAttribute("content", translate("meta.description"));
 }
 
 function lookup(dictionary, key) {

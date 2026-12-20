@@ -1,0 +1,63 @@
+/* ===== Design tokens — بن ربيع / Rabee Coffee =====
+   The ONE place for colors, type, radius and motion. Both apps import this file
+   (Ecommerce/src/index.css and Dashboard/src/index.css), so a change here shows in both.
+
+   ربيع = spring: the palette goes from roasted (the brand color) to the green bean.
+   --brand   #1e1f14  hero, footer, buttons, logo
+   --bean    #cfd4a6  raw coffee bean: the one light color used ON the dark surfaces
+   --accent  #5c6630  cardamom: small highlights on white (badges, links on hover, money) */
+:root {
+  /* brand */
+  --brand: #1e1f14;
+  --brand-hover: #3b3e27;
+  --brand-soft: #eceede;
+  --brand-muted: #c6caae;
+  --brand-line: #3c3e2d; /* borders on dark surfaces */
+  --bean: #cfd4a6;
+  --bean-hover: #e0e4c0;
+  --accent: #5c6630;
+
+  /* text on dark surfaces */
+  --on-brand: #f4f5ea;
+  --on-brand-muted: #b7ba9f;
+
+  /* neutral surfaces */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-alt: #f5f6f0;
+  --line: #e2e4d7;
+  --text: #1e1f14;
+  --muted: #5f6150;
+
+  /* visible on both white and --brand */
+  --focus: #7f8c3d;
+
+  /* status */
+  --good: #2c7348;
+  --good-soft: #e6f4ec;
+  --warn: #8a5200;
+  --warn-soft: #fdf0dc;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+
+  --radius-lg: 12px;
+  --radius: 8px;
+  --radius-sm: 5px;
+  --radius-pill: 999px;
+  --shadow: 0 16px 36px -24px rgb(30 31 20 / 0.45);
+
+  /* Both families cover Arabic AND Latin, so the two languages share one look.
+     Rakkas: the hand-painted lettering of old Egyptian posters — brand name and big titles only.
+     Alexandria: everything people read or click. */
+  --font: "Alexandria", system-ui, sans-serif;
+  --font-display: "Rakkas", "Alexandria", serif;
+
+  /* Motion: enter = decelerate, press = quick */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-slow: 480ms;
+
+  color-scheme: light;
+}

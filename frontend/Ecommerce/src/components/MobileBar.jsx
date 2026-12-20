@@ -18,7 +18,7 @@ export default function MobileBar() {
       <NavLink to="/cart">
         <span className="mobile-bar-cart">
           <Icon name="cart" />
-          <span className="cart-count">{formatNumber(itemCount)}</span>
+          {itemCount > 0 && <span className="cart-count">{formatNumber(itemCount)}</span>}
         </span>
         {t("mobileBar.cart")}
       </NavLink>

@@ -5,7 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import { NAV_ITEMS } from "../auth/access";
 import { useI18n } from "../i18n";
-import BeanMark from "./BeanMark";
+import Logo from "./Logo";
 import Icon from "./Icon";
 import LanguageSwitch from "./LanguageSwitch";
 
@@ -41,7 +41,7 @@ export default function Layout() {
 
       <aside className={menuOpen ? "sidebar is-open" : "sidebar"}>
         <Link to="/" className="sidebar-brand">
-          <BeanMark />
+          <Logo />
           <div>
             <strong>{t("brand.name")}</strong>
             <span>{t("brand.dashboard")}</span>
@@ -79,7 +79,7 @@ export default function Layout() {
             </div>
           </div>
           <LanguageSwitch />
-          <button type="button" className="nav-link btn-ghost" onClick={logout} style={{ border: 0, background: "none" }}>
+          <button type="button" className="nav-link nav-logout" onClick={logout}>
             <Icon name="logout" />
             {t("nav.logout")}
           </button>

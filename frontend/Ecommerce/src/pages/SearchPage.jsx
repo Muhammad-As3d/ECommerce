@@ -20,7 +20,7 @@ export default function SearchPage() {
 
   return (
     <div className="container page">
-      <header className="page-head">
+      <header className="page-head is-centered">
         <h1>{t("search.title")}</h1>
         <p>{t("search.for", { q })}</p>
       </header>

@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Admin dashboard for محمصة النيل.
+// Admin dashboard for بن ربيع (Rabee Coffee).
 // Runs on port 5174 so it can run side by side with the storefront (5173).
 // In development Vite forwards these paths to the .NET API, so the browser sees one origin (no CORS needed).
 const API_TARGET = 'https://localhost:7704'

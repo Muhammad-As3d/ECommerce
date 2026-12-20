@@ -3,11 +3,11 @@
 // (en.json / ar.json in ECommerce.Infrastructure) — these are only our own words.
 export default {
   meta: {
-    title: "لوحة التحكم | محمصة النيل",
+    title: "لوحة التحكم | بن ربيع",
   },
 
   brand: {
-    name: "محمصة النيل",
+    name: "بن ربيع",
     dashboard: "لوحة التحكم",
   },
 
@@ -386,6 +386,7 @@ export default {
     groups: {
       product: "المنتجات",
       category: "الأقسام",
+      banner: "البنرات",
       order: "الطلبات",
       user: "المستخدمين",
       cart: "السلة",
@@ -423,6 +424,7 @@ export default {
       "product:toggle": "إيقاف / تفعيل منتج",
       "product:add images": "رفع صور منتج",
       "product:remove images": "حذف صور منتج",
+      "banner:add": "إضافة بنر",
       "user:getAll": "عرض كل المستخدمين",
       "user:get": "عرض مستخدم",
       "user:Add": "إضافة مستخدم",
