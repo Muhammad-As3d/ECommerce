@@ -11,10 +11,16 @@ public sealed class OrderConfiguration : AuditableEntityConfiguration<Order>
                 "[SubTotal] >= 0 AND [DiscountAmount] >= 0 " +
                 "AND [ShippingFee] >= 0 AND [TaxAmount] >= 0 " +
                 "AND [TotalAmount] >= 0");
+
+            table.HasCheckConstraint("CK_Orders_Owner",
+              "([UserId] IS NOT NULL AND [GuestEmail] IS NULL AND [GuestTokenHash] IS NULL) OR " +
+              "([UserId] IS NULL AND [GuestEmail] IS NOT NULL AND [GuestTokenHash] IS NOT NULL)");
         });
 
+        builder.Property(x => x.GuestEmail).HasMaxLength(256);
+        builder.Property(x => x.GuestTokenHash).HasMaxLength(64);
+
         builder.Property(x => x.UserId)
-            .IsRequired()
             .HasMaxLength(450);
 
         builder.Property(x => x.OrderNumber)
@@ -43,7 +49,7 @@ public sealed class OrderConfiguration : AuditableEntityConfiguration<Order>
 
         builder.HasIndex(x => new { x.UserId, x.CreatedOn });
         builder.HasIndex(x => new { x.Status, x.CreatedOn });
-        builder.HasIndex(x => new { x.Status, x.PaymentDueAt });
+        builder.HasIndex(x => x.CheckoutKey).IsUnique();
 
         builder.OwnsOne(x => x.ShippingAddress, address =>
         {

@@ -1,4 +1,6 @@
-﻿using ECommerce.Application.Contracts.Payments;
+﻿using ECommerce.Application.Abstractions.Security;
+using ECommerce.Application.Contracts.Payments;
+using System.Linq.Expressions;
 
 namespace ECommerce.Application.Features.Payments.Commands.CreatePayment;
 
@@ -9,7 +11,7 @@ internal sealed class CreatePaymentCommandHandler(IUnitOfWork unitOfWork, ICurre
     {
         var order = await unitOfWork
             .Repository<Order>()
-            .GetByPredicateProjectAsync(x => x.Id == request.OrderId && x.UserId == currentUser.Id,
+            .GetByPredicateProjectAsync(OwnedOrder(request),
             x => new OrderPaymentInfo(
                 x.Id,
                 x.Status,
@@ -21,7 +23,8 @@ internal sealed class CreatePaymentCommandHandler(IUnitOfWork unitOfWork, ICurre
                 x.ShippingAddress.Street,
                 x.ShippingAddress.City,
                 x.ShippingAddress.Governorate,
-                x.ShippingAddress.Country
+                x.ShippingAddress.Country,
+                x.GuestEmail
             ), cancellationToken);
 
         if (order is null)
@@ -43,7 +46,7 @@ internal sealed class CreatePaymentCommandHandler(IUnitOfWork unitOfWork, ICurre
             order.Currency,
             firstName,
             lastName,
-            currentUser.Email,
+            order.GuestEmail ?? currentUser.Email,
             order.PhoneNumber,
             order.Street,
             order.City,
@@ -73,5 +76,17 @@ internal sealed class CreatePaymentCommandHandler(IUnitOfWork unitOfWork, ICurre
             1 => (parts[0], "NA"),
             _ => (parts[0], parts[1])
         };
+    }
+
+    private Expression<Func<Order, bool>> OwnedOrder(CreatePaymentCommand request)
+    {
+        if (request.GuestToken is null)
+        {
+            var userId = currentUser.Id;
+            return x => x.Id == request.OrderId && x.UserId == userId;
+        }
+
+        var tokenHash = GuestToken.Hash(request.GuestToken);
+        return x => x.Id == request.OrderId && x.GuestTokenHash == tokenHash;
     }
 }

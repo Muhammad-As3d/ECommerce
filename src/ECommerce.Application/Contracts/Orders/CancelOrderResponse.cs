@@ -1,6 +1,4 @@
-﻿using ECommerce.Domain.Enums;
-
-namespace ECommerce.Application.Contracts.Orders;
+﻿namespace ECommerce.Application.Contracts.Orders;
 
 public record CancelOrderResponse(
     Guid OrderId,

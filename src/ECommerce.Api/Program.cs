@@ -1,11 +1,14 @@
 using ECommerce.Api;
 using ECommerce.Api.Hubs;
+using ECommerce.Application.Abstractions;
 using ECommerce.Infrastructure.Persistence;
+using ECommerce.Infrastructure.Settings;
 using FluentValidation;
 using Hangfire;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
@@ -18,6 +21,8 @@ builder.Host.UseSerilog((context, configuration) =>
     configuration.ReadFrom.Configuration(context.Configuration));
 
 var app = builder.Build();
+
+ImageUrls.Configure(app.Services.GetRequiredService<IOptions<AppSettings>>().Value.ApiUrl);
 
 var localizer = app.Services.GetRequiredService<IStringLocalizer>();
 
@@ -73,6 +78,7 @@ app.UseCors();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.UseHangfireDashboard("/hangfire");
 

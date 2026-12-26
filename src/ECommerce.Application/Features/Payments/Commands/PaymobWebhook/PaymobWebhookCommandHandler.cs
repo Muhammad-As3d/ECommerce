@@ -38,7 +38,7 @@ internal sealed class PaymobWebhookCommandHandler(IUnitOfWork unitOfWork, IPaymo
         if (info is null)
             return PaymentErrors.NotFound;
 
-        if (info.Status is PaymentStatus.Succeeded or PaymentStatus.Failed)
+        if (info.Status is PaymentStatus.Succeeded)
             return Result.Success();
 
         if (transaction.AmountCents != info.Amount.ToCents())

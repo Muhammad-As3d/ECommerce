@@ -11,5 +11,6 @@ public record OrderPaymentInfo(
     string Street,
     string City,
     string Governorate,
-    string Country
+    string Country,
+    string? GuestEmail
 );

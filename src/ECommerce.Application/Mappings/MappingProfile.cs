@@ -1,4 +1,5 @@
 using ECommerce.Application.Contracts.Banners;
+using static ECommerce.Application.Abstractions.ImageUrls;
 
 namespace ECommerce.Application.Mappings;
 
@@ -31,7 +32,15 @@ public class MappingProfile : IRegister
                 ? src.MobileImageUrlAr ?? src.ImageUrlAr
                 : src.MobileImageUrlEn ?? src.ImageUrlEn));
 
-        config.NewConfig<Banner, BannerAdminResponse>();
+        config.NewConfig<Banner, BannerAdminResponse>()
+          .Map(dest => dest.ImageUrlAr, src => ToPublicImageUrl(src.ImageUrlAr))
+          .Map(dest => dest.ImageUrlEn, src => ToPublicImageUrl(src.ImageUrlEn));
+
+        config.NewConfig<Banner, BannerForEditResponse>()
+          .Map(dest => dest.ImageUrlAr, src => ToPublicImageUrl(src.ImageUrlAr))
+          .Map(dest => dest.ImageUrlEn, src => ToPublicImageUrl(src.ImageUrlEn))
+          .Map(dest => dest.MobileImageUrlAr, src => src.MobileImageUrlAr == null ? null : ToPublicImageUrl(src.MobileImageUrlAr))
+          .Map(dest => dest.MobileImageUrlEn, src => src.MobileImageUrlEn == null ? null : ToPublicImageUrl(src.MobileImageUrlEn));
 
         #endregion
 
@@ -145,9 +154,9 @@ public class MappingProfile : IRegister
             .MapWith(src => new OrderDetailsResponse(
                 src.Id,
                 src.OrderNumber,
-                src.Status.ToString(),
+                src.Status,
                 src.CreatedOn,
-                src.PaymentMethod.ToString(),
+                src.PaymentMethod,
                 src.Currency,
                 src.EstimatedDeliveryFrom,
                 src.EstimatedDeliveryTo,
@@ -191,20 +200,25 @@ public class MappingProfile : IRegister
                 src.UserId
             ));
 
+        config.NewConfig<OrderItem, OrderItemAdminResponse>()
+            .Map(dest => dest.ProductName, src => CurrentLanguage.IsArabic ? src.ProductNameArSnapshot : src.ProductNameEnSnapshot)
+            .Map(dest => dest.Variant, src => CurrentLanguage.IsArabic ? src.VariantAttributesArSnapshot : src.VariantAttributesEnSnapshot)
+            .Map(dest => dest.Sku, src => src.SkuSnapshot)
+            .Map(dest => dest.ImageUrl, src => ToPublicImageUrl(src.Product!.ProductImages
+                .OrderBy(x => x.CreatedOn).Select(x => x.ImageUrl).FirstOrDefault()))
+            .Map(dest => dest.UnitPrice, src => src.UnitPriceSnapshot)
+            .Map(dest => dest.TotalPrice, src => src.Quantity * src.UnitPriceSnapshot);
+
+        config.NewConfig<Order, OrderAdminDetailsResponse>()
+            .Map(dest => dest.PaymentStatus, src => src.Payments
+                .OrderByDescending(p => p.CreatedOn)
+                .Select(p => (PaymentStatus?)p.Status)
+                .FirstOrDefault() ?? PaymentStatus.Pending);
+
+
         config.NewConfig<CartItem, CartItemCheckoutInfo>();
         config.NewConfig<Address, ShippingAddressInfo>();
 
         #endregion
-    }
-
-    private static string ToPublicImageUrl(string? imagePath)
-    {
-        if (string.IsNullOrWhiteSpace(imagePath))
-            return string.Empty;
-
-        var normalizedPath = imagePath.Replace('\\', '/');
-        var fileName = normalizedPath[(normalizedPath.LastIndexOf('/') + 1)..];
-
-        return $"/Images/{fileName}";
     }
 }

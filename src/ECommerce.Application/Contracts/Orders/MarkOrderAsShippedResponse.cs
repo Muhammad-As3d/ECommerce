@@ -13,4 +13,4 @@ public sealed record MarkOrderAsShippedInfo(
     Guid Id,
     OrderStatus Status,
     byte[] RowVersion,
-    string UserId);
+    string? UserId);

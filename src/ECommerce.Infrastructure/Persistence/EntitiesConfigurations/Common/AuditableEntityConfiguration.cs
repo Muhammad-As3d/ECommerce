@@ -5,7 +5,6 @@ public abstract class AuditableEntityConfiguration<TEntity> : IEntityTypeConfigu
     public void Configure(EntityTypeBuilder<TEntity> builder)
     {
         builder.Property(e => e.CreatedById)
-              .IsRequired()
               .HasMaxLength(450);
 
         builder.Property(e => e.UpdatedById)
@@ -14,8 +13,7 @@ public abstract class AuditableEntityConfiguration<TEntity> : IEntityTypeConfigu
         builder.HasOne<User>()
             .WithMany()
             .HasForeignKey(x => x.CreatedById)
-            .OnDelete(DeleteBehavior.Restrict)
-            .IsRequired();
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<User>()
             .WithMany()

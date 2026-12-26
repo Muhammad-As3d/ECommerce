@@ -1,6 +1,6 @@
 namespace ECommerce.Application.Features.Orders.Commands.MarkOrderAsShipped;
 
-internal sealed class MarkOrderAsShippedCommandHandler( 
+internal sealed class MarkOrderAsShippedCommandHandler(
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     IRealTimeNotifier realTimeNotifier)
@@ -44,18 +44,12 @@ internal sealed class MarkOrderAsShippedCommandHandler(
 
         await unitOfWork.Repository<OrderStatusHistory>().AddAsync(history, cancellationToken);
 
-        var notification = new Notification
-        {
-            UserId = orderInfo.UserId,
-            Title = "Your order has shipped 🚚",
-            Message = $"Shipped with {request.ShippingProvider}. Tracking number: {request.TrackingNumber}",
-            Type = NotificationType.OrderStatusChanged
-        };
+        var notification = orderInfo.UserId is null ? null : CreateNotification(orderInfo.UserId, request);
 
-        await unitOfWork.Repository<Notification>().AddAsync(notification, cancellationToken);
+        if (notification is not null)
+            await unitOfWork.Repository<Notification>().AddAsync(notification, cancellationToken);
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
-
-        await realTimeNotifier.SendToUserAsync(orderInfo.UserId, notification, cancellationToken);
 
         return Result.Success(new MarkOrderAsShippedResponse(
             order.Id,
@@ -66,4 +60,12 @@ internal sealed class MarkOrderAsShippedCommandHandler(
             order.EstimatedDeliveryTo!.Value,
             order.ShippedAt!.Value));
     }
+
+    private static Notification CreateNotification(string userId, MarkOrderAsShippedCommand request) => new()
+    {
+        UserId = userId,
+        Title = "Your order has shipped 🚚",
+        Message = $"Shipped with {request.ShippingProvider}. Tracking number: {request.TrackingNumber}",
+        Type = NotificationType.OrderStatusChanged
+    };
 }

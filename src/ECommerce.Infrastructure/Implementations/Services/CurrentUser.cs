@@ -19,4 +19,6 @@ public class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUse
             return name.Length > 0 ? name : throw new UnauthorizedAccessException("User is not authenticated.");
         }
     }
+
+    public bool IsAdmin => User.IsInRole(DefaultRoles.Admin.Name);
 }

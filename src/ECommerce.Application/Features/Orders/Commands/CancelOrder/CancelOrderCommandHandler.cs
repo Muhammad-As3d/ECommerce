@@ -37,7 +37,7 @@ internal sealed class CancelOrderCommandHandler(IUnitOfWork unitOfWork, ICurrent
 
         await unitOfWork.BeginTransactionAsync(cancellationToken);
 
-        var order = Order.CreateStub(orderInfo.Id, orderInfo.RowVersion);
+        var order = Order.CreateStub(orderInfo.Id, orderInfo.RowVersion, orderInfo.Status);
         try
         {
             var changedProperties = order.Cancel(request.CancellationReason);

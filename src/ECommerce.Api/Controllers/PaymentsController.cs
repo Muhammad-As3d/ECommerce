@@ -1,6 +1,8 @@
+using ECommerce.Api.ViewModels.Payments;
 using ECommerce.Application.Contracts.Payments;
 using ECommerce.Application.Features.Payments.Commands.CreatePayment;
 using ECommerce.Application.Features.Payments.Commands.PaymobWebhook;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ECommerce.Api.Controllers;
 
@@ -12,6 +14,16 @@ public class PaymentsController(ISender sender) : ApiBaseController
     public async Task<IActionResult> Create([FromBody] CreatePaymentCommand command, CancellationToken cancellationToken = default)
     {
         var result = await sender.Send(command, cancellationToken);
+
+        return HandleResult(result);
+    }
+
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.GuestCheckout)]
+    [HttpPost("guest")]
+    public async Task<IActionResult> CreateForGuest([FromBody] GuestPaymentRequest request, [FromHeader(Name = "X-Guest-Token")] string token, CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(new CreatePaymentCommand(request.OrderId, token), cancellationToken);
 
         return HandleResult(result);
     }

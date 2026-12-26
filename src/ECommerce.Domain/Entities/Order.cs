@@ -9,9 +9,9 @@ public class Order : AuditableEntity
     private readonly List<Payment> _payments = [];
     private readonly List<OrderStatusHistory> _statusHistory = [];
 
-    public string UserId { get; private set; } = string.Empty;
+    public string? UserId { get; private set; }
     public string OrderNumber { get; private set; } = string.Empty;
-
+    public Guid? CheckoutKey { get; private set; }
     public OrderStatus Status { get; private set; }
     public PaymentMethod PaymentMethod { get; private set; }
 
@@ -34,8 +34,8 @@ public class Order : AuditableEntity
     public string? CancellationReason { get; private set; }
     public string? TrackingNumber { get; private set; }
     public string? ShippingProvider { get; private set; }
-    public DateTimeOffset? PaymentDueAt { get; private set; }
-
+    public string? GuestEmail { get; private set; }
+    public string? GuestTokenHash { get; private set; }
     // Optimistic concurrency
     public byte[] RowVersion { get; private set; } = [];
 
@@ -79,8 +79,7 @@ public class Order : AuditableEntity
             ShippingFee = shippingFee,
             TaxAmount = taxAmount,
             Status = paymentMethod == PaymentMethod.Card ? OrderStatus.PendingPayment : OrderStatus.Confirmed,
-            ConfirmedAt = paymentMethod == PaymentMethod.CashOnDelivery ? DateTimeOffset.UtcNow : null,
-            PaymentDueAt = paymentMethod == PaymentMethod.Card ? DateTimeOffset.UtcNow.Add(paymentWindow) : null,
+            ConfirmedAt = paymentMethod == PaymentMethod.CashOnDelivery ? DateTimeOffset.UtcNow : null
         };
     }
 
@@ -96,6 +95,27 @@ public class Order : AuditableEntity
         RecalculateTotals();
     }
 
+    public static Order CreateForGuest(string email, string tokenHash, string orderNumber,
+    PaymentMethod paymentMethod, ShippingAddressSnapshot address, decimal shippingFee, Guid checkoutKey)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            throw new ArgumentException("Guest email is required.", nameof(email));
+        if (string.IsNullOrWhiteSpace(tokenHash))
+            throw new ArgumentException("Token hash is required.", nameof(tokenHash));
+
+        return new Order
+        {
+            GuestEmail = email.Trim().ToLowerInvariant(),
+            GuestTokenHash = tokenHash,
+            OrderNumber = orderNumber,
+            PaymentMethod = paymentMethod,
+            ShippingAddress = address,
+            ShippingFee = shippingFee,
+            Status = paymentMethod == PaymentMethod.Card ? OrderStatus.PendingPayment : OrderStatus.Confirmed,
+            ConfirmedAt = paymentMethod == PaymentMethod.CashOnDelivery ? DateTimeOffset.UtcNow : null,
+            CheckoutKey = checkoutKey
+        };
+    }
     public IReadOnlyCollection<string> ConfirmPayment()
     {
         if (PaymentMethod != PaymentMethod.Card)

@@ -74,18 +74,11 @@ public sealed class Payment : AuditableEntity
         };
     }
 
-    public void AttachIntention(string intentionId)
-    {
-        ProviderPaymentIntentId = intentionId;
-    }
+    public void AttachIntention(string intentionId) => ProviderPaymentIntentId = intentionId;
 
-    public void RequiresCustomerAction()
-    {
-        Status = PaymentStatus.RequiresAction;
-    }
+    public void RequiresCustomerAction() => Status = PaymentStatus.RequiresAction;
 
-    public void MarkProcessing() =>
-        Status = PaymentStatus.Processing;
+    public void MarkProcessing() => Status = PaymentStatus.Processing;
 
     public IReadOnlyCollection<string> MarkSucceeded(string? providerChargeId, DateTimeOffset paidAt)
     {

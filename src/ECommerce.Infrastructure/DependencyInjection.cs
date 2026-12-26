@@ -62,6 +62,7 @@ public static class DependencyInjection
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IPaymobService, PaymobService>();
+        services.AddScoped<IOrderPlacementService, OrderPlacementService>();
 
         services.AddHealthChecks()
             .AddDbContextCheck<ApplicationDbContext>(name: "Database");

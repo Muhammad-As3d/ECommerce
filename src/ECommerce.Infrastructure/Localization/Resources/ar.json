@@ -7,6 +7,7 @@
   "ProblemTitle.409": "يوجد تعارض مع البيانات الحالية.",
   "ProblemTitle.415": "نوع المحتوى غير مدعوم.",
   "ProblemTitle.422": "تعذر تنفيذ الطلب.",
+  "ProblemTitle.429": "محاولات كتير في وقت قصير. استنى دقيقة وجرّب تاني.",
   "ProblemTitle.500": "حدث خطأ غير متوقع.",
 
   "Validation.Title": "حدث خطأ أو أكثر أثناء التحقق من البيانات.",
@@ -104,6 +105,7 @@
   "Order.StatusNotProcessing": "الطلب ليس قيد التجهيز.",
   "Order.StatusNotShipped": "الطلب لم يتم شحنه.",
   "Order.CashPaymentNotFound": "لم يتم العثور على عملية الدفع النقدي لهذا الطلب.",
+  "Order.DuplicateCheckout": "طلبك وصلنا بالفعل.",
 
   "Payment.NotCardOrder": "هذا الطلب ليس مدفوعًا بالبطاقة.",
   "Payment.OrderNotPayable": "لا يمكن دفع هذا الطلب في حالته الحالية.",

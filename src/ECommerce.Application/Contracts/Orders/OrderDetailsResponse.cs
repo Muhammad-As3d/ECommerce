@@ -3,9 +3,9 @@
 public record OrderDetailsResponse(
     Guid Id,
     string OrderNumber,
-    string Status,
+    OrderStatus Status,
     DateTime CreatedOn,
-    string PaymentMethod,
+    PaymentMethod PaymentMethod,
     string Currency,
     DateTimeOffset? EstimatedDeliveryFrom,
     DateTimeOffset? EstimatedDeliveryTo,
@@ -15,8 +15,7 @@ public record OrderDetailsResponse(
     decimal TaxAmount,
     decimal TotalAmount,
     ShippingAddressResponse ShippingAddress,
-    IEnumerable<OrderItemResponse> Items
-);
+    IEnumerable<OrderItemResponse> Items);
 
 public record ShippingAddressResponse(
     string FullName,

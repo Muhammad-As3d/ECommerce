@@ -9,4 +9,5 @@ public class AppSettings
 
     [Required, Url]
     public string FrontendUrl { get; init; } = string.Empty;
+    public string ApiUrl { get; init; } = string.Empty;
 }

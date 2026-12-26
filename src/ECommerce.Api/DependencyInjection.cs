@@ -2,6 +2,7 @@ using ECommerce.Api.Authorization;
 using ECommerce.Api.Services;
 using ECommerce.Application.Interfaces.Services;
 using System.Net;
+using System.Threading.RateLimiting;
 
 namespace ECommerce.Api;
 
@@ -12,9 +13,7 @@ public static class DependencyInjection
 
         services.AddControllers()
              .AddJsonOptions(options =>
-             {
-                 options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-             });
+                 options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
         services.AddOpenApi();
 
@@ -29,6 +28,16 @@ public static class DependencyInjection
                     .AllowCredentials()
             )
         );
+
+        services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+            options.AddPolicy(RateLimitPolicies.GuestCheckout, context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+        });
 
         services.AddApplicationDependencies();
         services.AddInfrastructureDependencies(configuration);

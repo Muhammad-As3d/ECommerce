@@ -16,6 +16,7 @@ public static class Permissions
 
     public const string GetOrders = "order:read";
     public const string GetAllOrders = "order:read all";
+    public const string GetOrderById = "order:read dashboard";
     public const string GetUserOrders = "order:read user";
     public const string CheckoutOrders = "order:checkout";
     public const string CancelOrders = "order:cancel";

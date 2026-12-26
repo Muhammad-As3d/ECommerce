@@ -7,6 +7,7 @@
   "ProblemTitle.409": "Conflict.",
   "ProblemTitle.415": "Unsupported media type.",
   "ProblemTitle.422": "The request could not be processed.",
+  "ProblemTitle.429": "Too many attempts. Please wait a minute and try again.",
   "ProblemTitle.500": "An unexpected error occurred.",
 
   "Validation.Title": "One or more validation errors occurred.",
@@ -104,6 +105,7 @@
   "Order.StatusNotProcessing": "The order status is not processing.",
   "Order.StatusNotShipped": "The order status is not shipped.",
   "Order.CashPaymentNotFound": "The cash payment for this order was not found.",
+  "Order.DuplicateCheckout": "This order was already received.",
 
   "Payment.NotCardOrder": "This order is not a card order.",
   "Payment.OrderNotPayable": "This order cannot be paid in its current status.",

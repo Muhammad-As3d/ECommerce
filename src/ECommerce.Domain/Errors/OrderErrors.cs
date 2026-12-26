@@ -30,4 +30,7 @@ public static class OrderErrors
 
     public static Error CashPaymentNotFound =>
         Error.Conflict("Order.CashPaymentNotFound", "The cash payment for this order was not found.");
+
+    public static Error DuplicateCheckout =>
+        Error.Conflict("Order.DuplicateCheckout", "This order was already received.");
 }

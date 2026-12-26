@@ -10,5 +10,5 @@ public record OrderAdminResponse(
     string PaymentMethod,
     decimal SubTotal,
     decimal TotalAmount,
-    string UserId
+    string? UserId
 );
