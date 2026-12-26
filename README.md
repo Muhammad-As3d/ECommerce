@@ -2,16 +2,15 @@
 
 # ECommerce
 
-### A full-stack e-commerce platform: ASP.NET Core API with Clean Architecture, a React storefront, and a React admin dashboard
+### An e-commerce REST API built with ASP.NET Core and Clean Architecture
 
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
 [![Redis](https://img.shields.io/badge/Redis-7.4-DC382D?logo=redis&logoColor=white)](https://redis.io/)
 
-A RESTful API and two React single-page apps that cover the core workflows of a modern
-online store—from secure authentication and catalog management to transactional
-checkout, card payments, and order lifecycle management.
+A RESTful API that covers the core workflows of a modern online store—from secure
+authentication and catalog management to transactional checkout, card payments, and
+order lifecycle management.
 
 [Features](#-key-features) • [Architecture](#-architecture) • [Tech Stack](#-tech-stack) • [Getting Started](#-getting-started) • [API Reference](#-api-reference)
 
@@ -21,15 +20,9 @@ checkout, card payments, and order lifecycle management.
 
 ## Overview
 
-ECommerce is a portfolio project that demonstrates practical full-stack engineering
-with modern .NET and React. It has three parts:
-
-- **API** — an ASP.NET Core Web API that separates business rules from framework and
-  infrastructure concerns and uses CQRS to organize application workflows.
-- **Storefront** — a React single-page app where customers browse the catalog, manage
-  their cart, check out, pay, and track their orders.
-- **Admin dashboard** — a React single-page app for managing products, categories,
-  orders, users, and roles.
+ECommerce is a portfolio project that demonstrates practical backend engineering with
+modern .NET. It is an ASP.NET Core Web API that separates business rules from framework
+and infrastructure concerns and uses CQRS to organize application workflows.
 
 The project focuses on maintainability, clear responsibilities, secure authentication,
 consistent error responses, efficient querying, and an easy developer experience.
@@ -81,20 +74,6 @@ consistent error responses, efficient querying, and an easy developer experience
 - Notifications stored per user, with list, unread-count, mark-as-read, and mark-all-as-read endpoints
 - Real-time delivery over a **SignalR** hub (`/hubs/notifications`) when an order is shipped
 
-### Frontend
-
-- **Storefront** (`frontend/Ecommerce`): home, category, and search pages; cart; checkout
-  with cash on delivery or card; payment result; order list, details, and status history;
-  account and addresses; register, login, email confirmation, and password reset
-- **Admin dashboard** (`frontend/Dashboard`): overview; order processing, shipping, and
-  delivery; product and category management with image upload; user management; roles
-  and permissions
-- Shared API client that attaches the JWT, refreshes an expired token once and retries
-  the request, and turns the API's Problem Details and validation errors into messages
-- Route guards: the storefront protects customer pages by login state, and the dashboard
-  shows only the screens the signed-in account's role and permissions allow
-- Responsive, right-to-left Arabic interface built with plain CSS
-
 ### API quality
 
 - CQRS request handling with MediatR
@@ -118,12 +97,11 @@ consistent error responses, efficient querying, and an easy developer experience
 ## 🏗 Architecture
 
 The backend follows Clean Architecture and keeps dependencies pointing toward the
-business core. Both React apps talk to the same API.
+business core.
 
 ```mermaid
 flowchart LR
-    Storefront["Storefront — React"] --> API["Presentation — ASP.NET Core API"]
-    Dashboard["Admin dashboard — React"] --> API
+    Client["API client"] --> API["Presentation — ASP.NET Core API"]
     API --> Application["Application — CQRS, validation, use cases"]
     Application --> Domain["Domain — entities, errors, specifications"]
     Infrastructure["Infrastructure — EF Core, Identity, repositories"] --> Application
@@ -141,15 +119,12 @@ flowchart LR
 | `ECommerce.Application` | Use cases, CQRS commands/queries, contracts, validation, mapping, and interfaces |
 | `ECommerce.Infrastructure` | EF Core, SQL Server, Identity, repositories, caching, email, files, authentication, and the Paymob client |
 | `ECommerce.Api` | HTTP endpoints, SignalR hub, authorization policies, exception handling, OpenAPI, CORS, and composition root |
-| `frontend/Ecommerce` | Customer storefront (React single-page app) |
-| `frontend/Dashboard` | Admin dashboard (React single-page app) |
 
 ## 🧰 Tech Stack
 
 | Area | Technologies |
 |---|---|
 | Runtime | .NET 10, ASP.NET Core Web API, C# |
-| Frontend | React 19, React Router 7, Context API, custom hooks, Vite, ESLint |
 | Data | Entity Framework Core, SQL Server 2022, LINQ |
 | Caching | Redis, `IDistributedCache` |
 | Security | ASP.NET Core Identity, JWT Bearer Authentication, role- and permission-based authorization |
@@ -183,8 +158,6 @@ real commerce systems:
   delivering an order before it has been shipped.
 - **Make operations traceable:** every important order transition is recorded in an
   order-status history.
-- **Keep the session alive quietly:** the React API client renews an expiring token
-  before sending a request, and concurrent requests share a single refresh call.
 
 ## 📦 Order Lifecycle
 
@@ -213,22 +186,6 @@ when Paymob's signed webhook reports a successful transaction.
 ```text
 ECommerce/
 ├── ECommerce.slnx
-├── frontend/
-│   ├── Ecommerce/          # customer storefront (React + Vite)
-│   │   └── src/
-│   │       ├── api/        # API client and per-resource request functions
-│   │       ├── auth/       # session context and route guard
-│   │       ├── cart/       # cart context
-│   │       ├── components/
-│   │       ├── hooks/
-│   │       └── pages/
-│   └── Dashboard/          # admin dashboard (React + Vite)
-│       └── src/
-│           ├── api/
-│           ├── auth/       # session context, guards, and access rules
-│           ├── components/
-│           ├── hooks/
-│           └── pages/
 └── src/
     ├── ECommerce.Api/
     │   ├── Authorization/
@@ -258,7 +215,6 @@ ECommerce/
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - SQL Server (LocalDB, Express, or Developer edition)
-- A current [Node.js](https://nodejs.org/) LTS release for the React apps
 - Git
 
 ### Run the API
@@ -288,40 +244,6 @@ ECommerce/
    ```bash
    dotnet run --project src/ECommerce.Api --launch-profile https
    ```
-
-### Run the React apps
-
-Both apps use the Vite dev server, which forwards API calls (`/api`, `/Auth`, `/me`,
-`/Images`) to the .NET API, so the browser sees a single origin during development.
-
-1. Start the API on `https://localhost:7704`, the address both apps expect:
-
-   ```bash
-   dotnet run --project src/ECommerce.Api --launch-profile https
-   ```
-
-2. Start the storefront:
-
-   ```bash
-   cd frontend/Ecommerce
-   npm install
-   npm run dev
-   ```
-
-3. Start the admin dashboard in a second terminal:
-
-   ```bash
-   cd frontend/Dashboard
-   npm install
-   npm run dev
-   ```
-
-| App | Default URL |
-|---|---|
-| Storefront | `http://localhost:5173` |
-| Admin dashboard | `http://localhost:5174` |
-
-The dashboard only admits accounts with the `Admin` role or an admin permission.
 
 ## 📖 API Reference
 
@@ -386,8 +308,8 @@ or environment variables such as `ConnectionStrings__DefaultConnection`).
 
 Card payments read the `Paymob` configuration section: `BaseUrl`, `SecretKey`,
 `PublicKey`, `HmacSecret`, `CardIntegrationId`, `NotificationUrl` (the public URL of the
-webhook endpoint), and `RedirectionUrl` (the storefront's `/payment-result` page).
-`AppSettings:FrontendUrl` is the storefront address used in confirmation and
+webhook endpoint), and `RedirectionUrl` (the client page customers return to after paying).
+`AppSettings:FrontendUrl` is the client app address used in confirmation and
 password-reset emails.
 
 > [!IMPORTANT]
@@ -396,7 +318,7 @@ password-reset emails.
 
 ## 🔄 Request Flow
 
-1. A React page calls the API through the shared client, which adds the access token.
+1. A client calls the API with its access token.
 2. A controller receives and maps the HTTP request.
 3. MediatR dispatches a command or query to its application handler.
 4. FluentValidation validates the request through the pipeline.
@@ -404,12 +326,10 @@ password-reset emails.
 6. Projection-based queries retrieve only the columns required by the use case.
 7. Infrastructure implementations access SQL Server, Redis, files, email, or Paymob.
 8. Transactions and concurrency tokens protect inventory and workflow updates.
-9. The API returns a consistent success response or traceable Problem Details error,
-   which the client turns into a page state or a form message.
+9. The API returns a consistent success response or traceable Problem Details error.
 
 ## 🗺 Roadmap
 
-- Wishlist and live notification screens in the storefront
 - Product reviews
 - Automated unit and integration test suites
 - CI/CD pipeline and cloud deployment
